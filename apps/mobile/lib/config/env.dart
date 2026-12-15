@@ -48,11 +48,19 @@ abstract final class Env {
   /// up in Supabase.
   static const phoneLogin = bool.fromEnvironment('PHONE_LOGIN');
 
-  /// Selling courses inside the app. Off by default for Google Play: Play's
-  /// Payments policy requires Play Billing for in-app purchases, so students
-  /// buy on the website and their courses appear here when they sign in.
-  /// Build with --dart-define=IN_APP_PURCHASE=true to show checkout again.
-  static const inAppPurchase = bool.fromEnvironment('IN_APP_PURCHASE');
+  /// Selling courses inside the app through Google Play Billing (see
+  /// lib/data/remote/play_store.dart). On by default; build with
+  /// --dart-define=IN_APP_PURCHASE=false to hide checkout.
+  static const inAppPurchase = bool.fromEnvironment(
+    'IN_APP_PURCHASE',
+    defaultValue: true,
+  );
+
+  /// Offers BillDesk beside Google Play on Google's own choice screen (user
+  /// choice billing, India). Build with --dart-define=BILLDESK=true only once
+  /// Google has confirmed the app's enrolment in Play Console → Alternative
+  /// billing; until then purchases go through Google Play alone.
+  static const billDesk = bool.fromEnvironment('BILLDESK');
 
   static bool get hasDemoLogin =>
       demoEmail.isNotEmpty && demoPassword.isNotEmpty;

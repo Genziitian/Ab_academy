@@ -32,13 +32,15 @@ class PaymentSuccessScreen extends ConsumerWidget {
     final testMode = receipt?.testMode ?? true;
 
     final rows = <(String, String, bool)>[
-      (tx.orderId, receipt?.orderId ?? MockData.orderId, true),
+      // Google Play sends its own receipt with the order number.
+      if (receipt == null || receipt!.orderId != null)
+        (tx.orderId, receipt?.orderId ?? MockData.orderId, true),
       (
         tx.amountPaid,
         formatRupees(receipt?.amountInr ?? course.priceInr),
         false,
       ),
-      (tx.method, receipt?.method ?? ref.watch(paymentMethodProvider), false),
+      (tx.method, receipt?.method ?? 'Google Play', false),
     ];
 
     return Scaffold(

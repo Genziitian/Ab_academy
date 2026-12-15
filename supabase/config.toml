@@ -40,3 +40,11 @@ skip_nonce_check = false
 # The Razorpay webhook carries no user JWT; `checkout` verifies callers itself.
 [functions.checkout]
 verify_jwt = false
+
+# BillDesk's calls carry no user JWT, and the refund sync uses the service-role
+# key; both functions verify callers themselves.
+[functions.billdesk]
+verify_jwt = false
+
+[functions.play-billing]
+verify_jwt = false

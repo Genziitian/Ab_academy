@@ -11,6 +11,7 @@ import '../models/ticket.dart';
 import '../models/user.dart';
 import 'mappers.dart';
 import 'supabase_client.dart';
+import '../../l10n/strings.dart';
 
 /// Reads and writes against Supabase. Every method assumes `Api.isReady`;
 /// the providers in `data/providers/` decide between this and `MockData`.
@@ -435,34 +436,44 @@ abstract final class Repo {
 
   // ----------------------------------------------------- live sessions
 
-  /// Live and upcoming classes the student can see (enrolled batches and
-  /// the public schedule), soonest first.
-  static Future<List<LiveSession>> upcomingSessions() async {
+  /// Live classes the student can see (enrolled batches and the public
+  /// schedule) that start between [from] and [to], soonest first. Status
+  /// comes from the clock (see [LiveSession.statusAt]), so a class turns
+  /// joinable at its time without anyone flipping it in the console; a
+  /// class staff marked LIVE or ENDED keeps that.
+  static Future<List<LiveSession>> liveSessions({
+    required DateTime from,
+    required DateTime to,
+    int limit = 200,
+  }) async {
     final rows = await Api.client
         .from('live_sessions')
         .select(
-          'id, title, starts_at, ends_at, status, '
+          'id, title, starts_at, ends_at, status, recording_lesson_id, '
           'subjects ( name ), teachers ( display_name ), chapters ( title )',
         )
-        .inFilter('status', ['SCHEDULED', 'LIVE'])
-        .gte(
-          'starts_at',
-          DateTime.now()
-              .subtract(const Duration(hours: 3))
-              .toUtc()
-              .toIso8601String(),
-        )
+        .gte('starts_at', from.toUtc().toIso8601String())
+        .lt('starts_at', to.toUtc().toIso8601String())
         .order('starts_at', ascending: true)
-        .limit(10);
+        .limit(limit);
 
+    final now = DateTime.now();
     return [
       for (final r in rows)
         () {
           final starts = parseTs(r['starts_at']);
+          final ends = r['ends_at'] == null ? null : parseTs(r['ends_at']);
           final teacher =
               ((r['teachers'] as Json?)?['display_name'] as String?) ??
               'Faculty';
-          final live = r['status'] == 'LIVE';
+          final timed = r['status'] == 'SCHEDULED';
+          final status = switch (r['status']) {
+            'LIVE' => LiveStatus.liveNow,
+            'ENDED' ||
+            'RECORDING_PROCESSING' ||
+            'RECORDING_AVAILABLE' => LiveStatus.ended,
+            _ => LiveSession.statusAt(starts, ends, now),
+          };
           return LiveSession(
             id: r['id'] as String,
             subject: ((r['subjects'] as Json?)?['name'] as String?) ?? 'Class',
@@ -471,9 +482,13 @@ abstract final class Repo {
             teacherInitials: initialsOf(teacher),
             scheduleLabel: sessionLabel(starts),
             studentsEnrolled: 0,
-            startsInSeconds: starts.difference(DateTime.now()).inSeconds,
-            status: live ? LiveStatus.liveNow : LiveStatus.upcoming,
+            startsInSeconds: starts.difference(now).inSeconds,
+            status: status,
             chapterLabel: (r['chapters'] as Json?)?['title'] as String?,
+            startsAt: starts,
+            endsAt: ends,
+            lessonId: r['recording_lesson_id'] as String?,
+            timed: timed,
           );
         }(),
     ];
@@ -745,22 +760,52 @@ abstract final class Repo {
 
   // ---------------------------------------------------------- checkout
 
-  /// Calls the `checkout` Edge Function. Orders, payments and enrolments are
-  /// written there with the service role; students cannot write them.
-  static Future<Map<String, dynamic>> checkout(
-    Map<String, dynamic> body,
-  ) async {
+  /// The course's one-time product in Play Console; null when not on sale.
+  static Future<String?> playProductId(String courseId) async {
+    final row = await Api.client
+        .from('courses')
+        .select('play_product_id')
+        .eq('id', courseId)
+        .maybeSingle();
+    return row?['play_product_id'] as String?;
+  }
+
+  /// Has the `play-billing` Edge Function check a purchase with Google and
+  /// enrol the student. Throws [CheckoutException] when it is refused.
+  static Future<void> confirmPlayPurchase({
+    required String productId,
+    required String token,
+  }) async {
     try {
-      final response = await Api.client.functions.invoke(
-        'checkout',
-        body: body,
+      await Api.client.functions.invoke(
+        'play-billing',
+        body: {
+          'action': 'verify',
+          'package_name': 'in.akhandbharatacademy.app',
+          'product_id': productId,
+          'purchase_token': token,
+        },
       );
+    } on FunctionException catch (e) {
+      final details = e.details;
+      throw CheckoutException(
+        details is Map && details['error'] != null
+            ? details['error'].toString()
+            : tx.paymentPending,
+      );
+    }
+  }
+
+  /// Calls the `billdesk` Edge Function (BillDesk orders and their status).
+  static Future<Map<String, dynamic>> billdesk(Map<String, dynamic> body) async {
+    try {
+      final response = await Api.client.functions.invoke('billdesk', body: body);
       return Map<String, dynamic>.from(response.data as Map);
     } on FunctionException catch (e) {
       final details = e.details;
       final message = details is Map && details['error'] != null
           ? details['error'].toString()
-          : 'Checkout failed (${e.status}).';
+          : tx.paymentNotCompleted;
       throw CheckoutException(message);
     }
   }

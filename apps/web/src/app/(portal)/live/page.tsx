@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { PortalTopbar } from "@/components/portal/PortalTopbar";
-import { Pill } from "@/components/ui";
+import { Pill, btn } from "@/components/ui";
 import { formatDate, formatTime } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/server";
 import { BATCH_START, batchStarted } from "@/lib/landing";
@@ -29,8 +30,13 @@ export default async function LivePage() {
                   <span className="block font-medium text-ab-ink">{c.title}</span>
                   <span className="text-sm text-ab-ink-3">{c.course}</span>
                 </span>
-                <span className="col-start-2 sm:col-start-auto">
+                <span className="col-start-2 flex items-center gap-3 sm:col-start-auto">
                   {c.status === "LIVE" ? <Pill tone="live">{p.liveNow}</Pill> : <Pill>{p.scheduledTag}</Pill>}
+                  {c.status === "LIVE" && c.lessonId ? (
+                    <Link href={`/lecture/${c.lessonId}`} className={`${btn.primary} !h-10 px-4`}>
+                      {p.joinNow}
+                    </Link>
+                  ) : null}
                 </span>
               </li>
             ))}

@@ -125,7 +125,11 @@ export default async function DashboardPage() {
                 </p>
                 <p className="ab-num mt-1 text-sm text-ab-ink-3">{formatDateTime(next.startsAt, locale)}</p>
                 <div className="min-h-6 flex-1" />
-                {PLAY_STORE_URL ? (
+                {next.status === "LIVE" && next.lessonId ? (
+                  <Link href={`/lecture/${next.lessonId}`} className={`${btn.primary} !h-12 w-full`}>
+                    {p.joinNow}
+                  </Link>
+                ) : PLAY_STORE_URL ? (
                   <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={`${btn.primary} !h-12 w-full`}>
                     {p.joinInApp}
                   </a>

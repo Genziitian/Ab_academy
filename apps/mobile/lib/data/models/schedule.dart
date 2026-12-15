@@ -11,6 +11,7 @@ class ScheduleItem {
     required this.subject,
     this.isNow = false,
     this.joinable = false,
+    this.lessonId,
   });
 
   /// "6:00 PM"
@@ -25,6 +26,10 @@ class ScheduleItem {
   /// Highlights the time label — the class happening next.
   final bool isNow;
   final bool joinable;
+
+  /// The lesson "Join now" opens; null for the offline sample agenda, which
+  /// opens the sample classroom instead.
+  final String? lessonId;
 }
 
 /// Mirrors `public.live_status`, narrowed to what the Live screen groups by.
@@ -44,6 +49,10 @@ class LiveSession {
     this.status = LiveStatus.upcoming,
     this.chapterLabel,
     this.durationLabel,
+    this.startsAt,
+    this.endsAt,
+    this.lessonId,
+    this.timed = false,
   });
 
   final String id;
@@ -64,7 +73,56 @@ class LiveSession {
   /// Set once the class has ended and a recording exists.
   final String? durationLabel;
 
-  bool get hasRecording => status == LiveStatus.ended && durationLabel != null;
+  /// Real start and end times; null for the offline samples.
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+
+  /// `recording_lesson_id`: the lesson that joining (or watching it back)
+  /// opens. Null for the offline samples, which use the sample classroom.
+  final String? lessonId;
+
+  /// True when [status] comes from the clock rather than from staff, so it
+  /// is worked out again as time passes (see [at]).
+  final bool timed;
+
+  /// This session with its status as of [now].
+  LiveSession at(DateTime now) {
+    if (!timed || startsAt == null) return this;
+    final next = statusAt(startsAt!, endsAt, now);
+    if (next == status) return this;
+    return LiveSession(
+      id: id,
+      subject: subject,
+      title: title,
+      teacherName: teacherName,
+      teacherInitials: teacherInitials,
+      scheduleLabel: scheduleLabel,
+      studentsEnrolled: studentsEnrolled,
+      startsInSeconds: startsAt!.difference(now).inSeconds,
+      status: next,
+      chapterLabel: chapterLabel,
+      durationLabel: durationLabel,
+      startsAt: startsAt,
+      endsAt: endsAt,
+      lessonId: lessonId,
+      timed: timed,
+    );
+  }
+
+  bool get hasRecording =>
+      status == LiveStatus.ended && (durationLabel != null || lessonId != null);
+
+  /// Join opens this long before the start.
+  static const joinEarly = Duration(minutes: 10);
+
+  /// Where a class is relative to [now]: live from [joinEarly] before the
+  /// start until the end (an hour when no end is set), then ended.
+  static LiveStatus statusAt(DateTime starts, DateTime? ends, DateTime now) {
+    final end = ends ?? starts.add(const Duration(hours: 1));
+    if (now.isAfter(end)) return LiveStatus.ended;
+    if (!now.isBefore(starts.subtract(joinEarly))) return LiveStatus.liveNow;
+    return LiveStatus.upcoming;
+  }
 }
 
 /// A day cell in the month grid, with its event dot.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -6,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthChangeEvent, AuthState;
 
 import '../../data/providers/app_providers.dart';
 import '../../data/remote/auth_repository.dart';
@@ -67,6 +70,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   @override
   void dispose() {
+    _browserSignIn?.cancel();
     _intro.dispose();
     _ambient.dispose();
     _controller.dispose();
@@ -81,6 +85,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   bool get _canContinue => _digits.length == 10;
 
   bool _busy = false;
+
+  /// Waits for the session a browser sign-in brings back.
+  StreamSubscription<AuthState>? _browserSignIn;
 
   void _snack(String message) {
     if (!mounted) return;
@@ -145,9 +152,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     if (!result.ok) {
       // Google also reports some setup failures as a cancellation, so say
       // something either way rather than leaving the button doing nothing.
-      _snack(
+      final reason = result.error?.trim() ?? '';
+      _offerBrowser(
         result.cancelled
-            ? tx.googleIncomplete
+            ? (reason.isEmpty || reason.toLowerCase().contains('cancel')
+                  ? tx.googleIncomplete
+                  : tx.googleSignInError(reason))
             : result.error ?? tx.googleFailed,
       );
       return;
@@ -156,6 +166,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     await ref.read(sessionProvider.notifier).signIn();
     if (!mounted) return;
     context.go(Routes.home);
+  }
+
+  /// Says why the in-app sheet failed and offers the browser instead.
+  void _offerBrowser(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 10),
+          action: SnackBarAction(
+            label: tx.signInWithBrowser,
+            onPressed: _googleInBrowser,
+          ),
+        ),
+      );
+  }
+
+  Future<void> _googleInBrowser() async {
+    if (!AuthRepo.enabled) return;
+    await _browserSignIn?.cancel();
+    _browserSignIn = AuthRepo.changes.listen((state) async {
+      if (state.event != AuthChangeEvent.signedIn) return;
+      await _browserSignIn?.cancel();
+      _browserSignIn = null;
+      if (!mounted) return;
+      await ref.read(sessionProvider.notifier).signIn();
+      if (mounted) context.go(Routes.home);
+    }, onError: (_) => _snack(tx.googleFailed));
+    if (!await AuthRepo.openGoogleInBrowser()) _snack(tx.googleFailed);
   }
 
   /// Email sign-in for accounts the academy creates (Play review account).

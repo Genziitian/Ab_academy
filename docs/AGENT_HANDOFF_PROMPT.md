@@ -88,14 +88,19 @@ rejections, so you do not repeat any of it.
   stored in the database (course thumbnails, home slides).
 - No fake ratings, review counts, "guaranteed marks", "topper", "No. 1",
   "board-ready" style claims.
-- In-app purchase stays off for Play (`IN_APP_PURCHASE` dart-define never set
-  to true) and no payment SDK is bundled. Students buy on the website; the app
-  must not link or prompt users to pay elsewhere.
+- In-app purchase goes through Google Play Billing (`play_store.dart`).
+  BillDesk may appear only beside it, on Google's own user choice screen, and
+  only once Google has confirmed enrolment (not confirmed as of 15 Dec 2026):
+  build with `--dart-define=BILLDESK=true` then, not before. The `billdesk`
+  Edge Function reports each BillDesk payment to Google within 24 hours.
+  India has no BillDesk-only option. No other payment SDK or method in the app, and the app must not link or
+  prompt users to pay elsewhere (no website checkout links).
 - Every post by another student keeps its Report action.
 - Allowed Android permissions (merged release manifest): INTERNET,
   ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, VIBRATE, WAKE_LOCK, Firebase
   c2dm RECEIVE, DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, USE_BIOMETRIC,
-  USE_FINGERPRINT (from androidx.biometric). Anything new must be explained
+  USE_FINGERPRINT (from androidx.biometric), com.android.vending.BILLING
+  (Play Billing). Anything new must be explained
   to the owner before release.
 - Account deletion stays available in the app (More → Delete account or data)
   and on the web (`/data-deletion`).

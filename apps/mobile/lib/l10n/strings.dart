@@ -449,6 +449,10 @@ class S {
   String get liveNowCaps => _('LIVE NOW', 'अभी लाइव');
   String get teacherCaps => _('TEACHER', 'शिक्षक');
   String get joinNow => _('Join now', 'अभी जुड़ें');
+  String get joinOpensSoon => _(
+    'You can join 10 minutes before the class starts.',
+    'क्लास शुरू होने से 10 मिनट पहले जुड़ सकते हैं।',
+  );
 
   // ---------------------------------------------------------- calendar
   String get noClassesThisDay => _('No classes scheduled', 'इस दिन कोई क्लास नहीं');
@@ -596,21 +600,40 @@ class S {
   String incLive(String t) => _('Live doubt sessions with $t', '$t के साथ लाइव डाउट सेशन');
   String get incAppWeb => _('On the app and the website', 'ऐप और वेबसाइट दोनों पर');
   String get incAccess => _('Access until 31 March 2027', '31 मार्च 2027 तक एक्सेस');
-  String get payWith => _('Pay with', 'पेमेंट का तरीका');
   String paymentFinePrint(String email) => _(
-    'Payments are processed securely by Razorpay — we never see your card or UPI details. 7-day refund if you have watched 3 lectures or fewer. Questions? $email',
-    'पेमेंट Razorpay से सुरक्षित होता है — आपके कार्ड या UPI की जानकारी हम तक नहीं आती। 3 या कम लेक्चर देखे हों तो 7 दिन में रिफ़ंड। सवाल? $email',
+    'Payments are processed securely by Google Play or BillDesk — we never see your card or UPI details. 7-day refund if you have watched 3 lectures or fewer. Questions? $email',
+    'पेमेंट Google Play या BillDesk से सुरक्षित होता है — आपके कार्ड या UPI की जानकारी हम तक नहीं आती। 3 या कम लेक्चर देखे हों तो 7 दिन में रिफ़ंड। सवाल? $email',
   );
   String get total => _('Total', 'कुल');
   String get openingPayment => _('Opening payment…', 'पेमेंट खुल रहा है…');
   String get paySecurely => _('Pay securely', 'सुरक्षित पेमेंट करें');
-  String get upiApps => _('Google Pay, PhonePe, Paytm or any UPI app', 'Google Pay, PhonePe, Paytm या कोई भी UPI ऐप');
-  String get cardNetbanking => _('Card / Net banking', 'कार्ड / नेट बैंकिंग');
-  String get cardBanks => _('Visa, Mastercard, RuPay and all major banks', 'Visa, Mastercard, RuPay और सभी बड़े बैंक');
   String get coursePrice => _('Course price', 'कोर्स की क़ीमत');
   String get discount => _('Discount', 'छूट');
   String get paymentNotCompleted => _('Payment could not be completed. Try again.', 'पेमेंट पूरा नहीं हुआ। फिर कोशिश करें।');
   String get paymentCancelled => _('Payment cancelled.', 'पेमेंट रद्द हुआ।');
+  String get securePayment => _('Secure payment', 'सुरक्षित पेमेंट');
+  String get paymentPending => _(
+    'Your payment is being confirmed by the bank. The course unlocks as soon as it is — usually within a few minutes.',
+    'बैंक आपके पेमेंट की पुष्टि कर रहा है। पुष्टि होते ही कोर्स खुल जाएगा — आमतौर पर कुछ मिनट में।',
+  );
+  String get buyingUnavailable => _(
+    'Buying in the app is not available on this device right now. Update Google Play and try again.',
+    'इस डिवाइस पर अभी ऐप में ख़रीदारी उपलब्ध नहीं है। Google Play अपडेट करके फिर कोशिश करें।',
+  );
+  String get leavePaymentTitle => _('Leave payment?', 'पेमेंट छोड़ें?');
+  String get leavePaymentBody => _(
+    'If you have already paid, stay on this page until it finishes.',
+    'अगर आपने पेमेंट कर दिया है, तो पूरा होने तक इसी पेज पर रहें।',
+  );
+  String get yourState => _('Your state (for GST)', 'आपका राज्य (GST के लिए)');
+  String get chooseState => _('Choose your state first.', 'पहले अपना राज्य चुनें।');
+  String get signInWithBrowser => _('Use browser', 'ब्राउज़र से करें');
+  String get stayOnPayment => _('Stay', 'रुकें');
+  String get leavePayment => _('Leave', 'छोड़ें');
+  String googleSignInError(String detail) => _(
+    'Google sign-in did not complete ($detail). Try again or use your mobile number.',
+    'Google साइन इन पूरा नहीं हुआ ($detail)। फिर कोशिश करें।',
+  );
   String get paymentFailedNothingCharged => _('Payment failed. Nothing was charged.', 'पेमेंट नहीं हुआ। कोई पैसा नहीं कटा।');
   String finishingIn(String wallet) =>
       _('Finishing payment in $wallet — your course unlocks as soon as it is confirmed.', '$wallet में पेमेंट पूरा हो रहा है — पुष्टि होते ही कोर्स खुल जाएगा।');

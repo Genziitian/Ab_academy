@@ -179,37 +179,65 @@ export async function getLessonForStudent(lessonId: string) {
   };
 }
 
-export type UpcomingClass = { id: string; title: string; startsAt: string; status: string; course: string };
+export type UpcomingClass = {
+  id: string;
+  title: string;
+  startsAt: string;
+  /** "LIVE" from ten minutes before the start until the end, else the stored status. */
+  status: string;
+  course: string;
+  /** The lesson "Join now" opens (recording_lesson_id), if any. */
+  lessonId: string | null;
+};
 
-/** Live classes for the student's courses, soonest first. */
+/** Join opens this long before a class starts, as in the app. */
+const JOIN_EARLY_MS = 10 * 60_000;
+
+/** Live classes for the student's courses that have not ended, soonest first. */
 export async function getUpcomingClasses(limit = 10): Promise<UpcomingClass[]> {
   const supabase = await db();
   const courses = await getMyCourses();
   if (!supabase || !courses.length) return [];
-  const since = new Date(Date.now() - 3 * 3600_000).toISOString();
+  const now = Date.now();
+  const since = new Date(now - 3 * 3600_000).toISOString();
   const { data } = await supabase
     .from("live_sessions")
-    .select("id, title, starts_at, status, course_batches!inner ( course_id, courses ( title ) )")
+    .select("id, title, starts_at, ends_at, status, recording_lesson_id, course_batches!inner ( course_id, courses ( title ) )")
     .in(
       "course_batches.course_id",
       courses.map((c) => c.id),
     )
     .gte("starts_at", since)
     .order("starts_at")
-    .limit(limit);
+    .limit(limit + 4);
   return ((data ?? []) as unknown as {
     id: string;
     title: string;
     starts_at: string;
+    ends_at: string | null;
     status: string;
+    recording_lesson_id: string | null;
     course_batches: { courses: { title: string } | null };
-  }[]).map((s) => ({
-    id: s.id,
-    title: s.title,
-    startsAt: s.starts_at,
-    status: s.status,
-    course: s.course_batches?.courses?.title ?? "",
-  }));
+  }[])
+    .flatMap((s): UpcomingClass[] => {
+      const starts = new Date(s.starts_at).getTime();
+      const ends = s.ends_at ? new Date(s.ends_at).getTime() : starts + 3600_000;
+      // Scheduled classes open and close by the clock; one staff set LIVE stays open.
+      const ended = s.status === "SCHEDULED" ? now > ends : s.status !== "LIVE";
+      if (ended) return [];
+      const open = s.status === "LIVE" || now >= starts - JOIN_EARLY_MS;
+      return [
+        {
+          id: s.id,
+          title: s.title,
+          startsAt: s.starts_at,
+          status: open ? "LIVE" : s.status,
+          course: s.course_batches?.courses?.title ?? "",
+          lessonId: s.recording_lesson_id,
+        },
+      ];
+    })
+    .slice(0, limit);
 }
 
 export type MyTicket = { id: string; reference: string; subject: string; status: string; updatedAt: string };

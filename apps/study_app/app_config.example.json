@@ -1,0 +1,9 @@
+{
+  "APP_NAME": "Study App",
+  "SUPABASE_URL": "https://YOUR-PROJECT.supabase.co",
+  "SUPABASE_ANON_KEY": "eyJ...",
+  "PRIVACY_POLICY_URL": "https://CLIENT-DOMAIN/privacy",
+  "DELETE_ACCOUNT_URL": "https://CLIENT-DOMAIN/delete-account",
+  "SUPPORT_EMAIL": "support@CLIENT-DOMAIN",
+  "WEB_ORIGIN": "https://CLIENT-DOMAIN"
+}

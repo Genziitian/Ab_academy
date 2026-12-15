@@ -226,20 +226,42 @@ final bannersProvider = FutureProvider<List<CourseBanner>>((ref) async {
 
 // --------------------------------------------------------- live sessions
 
-/// Live and upcoming classes, soonest first: `live_sessions` with a backend,
-/// the sample schedule without one.
-final upcomingSessionsProvider = FutureProvider<List<LiveSession>>((ref) async {
-  if (!ref.watch(hasBackendProvider)) {
-    return MockData.liveSessions
-        .where((s) => s.status != LiveStatus.ended)
-        .toList();
-  }
+/// The Live tab's classes: last week's (for "Past") and the next month's,
+/// soonest first. `live_sessions` with a backend, the samples without one.
+final liveScheduleProvider = FutureProvider<List<LiveSession>>((ref) async {
+  if (!ref.watch(hasBackendProvider)) return MockData.liveSessions;
+  final now = DateTime.now();
   try {
-    return await Repo.upcomingSessions();
+    return await Repo.liveSessions(
+      from: now.subtract(const Duration(days: 7)),
+      to: now.add(const Duration(days: 31)),
+    );
   } catch (_) {
     return const [];
   }
 });
+
+/// Every class in one calendar month (keyed by its first day), for the
+/// calendar's dots and day agenda. Empty without a backend, where the
+/// calendar shows its sample marks instead.
+final monthSessionsProvider =
+    FutureProvider.family<List<LiveSession>, DateTime>((ref, month) async {
+      if (!ref.watch(hasBackendProvider)) return const [];
+      try {
+        return await Repo.liveSessions(
+          from: DateTime(month.year, month.month),
+          to: DateTime(month.year, month.month + 1),
+        );
+      } catch (_) {
+        return const [];
+      }
+    });
+
+/// Ticks every 30 seconds so a class turns joinable at its time on a screen
+/// that is already open.
+final clockProvider = StreamProvider<DateTime>(
+  (ref) => Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now()),
+);
 
 /// Chapter / lecture / notes counts per course for the course cards.
 final courseStatsProvider =

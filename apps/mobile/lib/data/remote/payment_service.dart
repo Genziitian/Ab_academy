@@ -1,5 +1,5 @@
-import 'dart:async';
-
+import '../../screens/purchase/billdesk_screen.dart';
+import 'play_store.dart';
 import 'repositories.dart';
 import '../../l10n/strings.dart';
 
@@ -14,51 +14,80 @@ class PaymentReceipt {
   });
 
   final String courseId;
-  final String orderId;
+  
+  /// Null for Google Play, whose own receipt carries the order number.
+  final String? orderId;
   final int amountInr;
   final String method;
 
-  /// True when nothing was charged (mock data, or the server's test checkout).
+  /// True when nothing was charged (mock data).
   final bool testMode;
 }
 
-/// Enrols a student through the `checkout` Edge Function.
-///
-/// The Play build does not take payments in the app: Google Play's Payments
-/// policy requires Play Billing for digital courses, so students buy on the
-/// website. The Razorpay SDK was removed from the app for that reason (it
-/// also added NFC, phone-state and biometric permissions). Only the server's
-/// test checkout still completes here; a real payment is refused.
-///
-/// The Razorpay version of this file is in git history (commit 1f46228) if
-/// in-app payments ever come back alongside Play Billing.
+/// Sells a course. Google's sheet opens first; the student pays there with
+/// Google Play, or picks BillDesk and pays on BillDesk's page. Either way the
+/// server confirms the payment before the course unlocks.
 class PaymentService {
-  void dispose() {}
-
   /// Throws [CheckoutException] with a message fit for the student when the
-  /// server refuses or a real payment would be needed.
+  /// payment did not complete; returns the receipt once the course is paid.
   Future<PaymentReceipt> buy({
     required String courseId,
-    required String methodLabel,
+    required int amountInr,
+    required String? state,
+    required Future<String?> Function(BillDeskPage page) openPaymentPage,
   }) async {
-    final order = await Repo.checkout({
-      'action': 'create',
-      'course_id': courseId,
-    });
-    final orderId = order['order_id'] as String;
-    final amount = (order['amount_inr'] as num).toInt();
+    final productId = await Repo.playProductId(courseId);
+    if (productId == null) throw CheckoutException(tx.buyingUnavailable);
 
-    if (order['test_mode'] == true) {
-      await Repo.checkout({'action': 'complete_test', 'order_id': orderId});
-      return PaymentReceipt(
-        courseId: courseId,
-        orderId: orderId,
-        amountInr: amount,
-        method: methodLabel,
-        testMode: true,
-      );
+    final String token;
+    switch (await PlayStore.buy(productId)) {
+      case PaidWithPlay():
+        return PaymentReceipt(
+          courseId: courseId,
+          orderId: null,
+          amountInr: amountInr,
+          method: 'Google Play',
+          testMode: false,
+        );
+      case ChoseBillDesk(token: final t):
+        token = t;
     }
 
-    throw CheckoutException(tx.paymentFailedNothingCharged);
+    final page = BillDeskPage.fromJson(
+      await Repo.billdesk({
+        'action': 'create',
+        'course_id': courseId,
+        'external_transaction_token': token,
+        'state': state,
+      }),
+    );
+    final returned = await openPaymentPage(page);
+
+    final Map<String, dynamic> status;
+    try {
+      status = await Repo.billdesk({
+        'action': 'status',
+        'order_id': page.orderId,
+      });
+    } catch (_) {
+      // The student may have paid; never tell them nothing was charged.
+      throw CheckoutException(tx.paymentPending);
+    }
+    switch (status['state']) {
+      case 'paid':
+        return PaymentReceipt(
+          courseId: courseId,
+          orderId: page.orderId,
+          amountInr: page.amountInr,
+          method: 'BillDesk',
+          testMode: false,
+        );
+      case 'pending':
+        throw CheckoutException(tx.paymentPending);
+      case 'not_paid' when returned == null:
+        throw CheckoutException(tx.paymentCancelled);
+      default:
+        throw CheckoutException(tx.paymentFailedNothingCharged);
+    }
   }
 }

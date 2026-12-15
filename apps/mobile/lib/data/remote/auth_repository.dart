@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -79,8 +79,8 @@ abstract final class AuthRepo {
   /// SHA-1 of the signing key (docs/RELEASE.md). Without it Google answers
   /// with a configuration error, reported here as one.
   ///
-  /// `cancelled` is true when the student closed the sheet, so the screen
-  /// can stay quiet instead of showing an error.
+  /// `cancelled` is true when Google reports a cancellation; `error` then
+  /// carries Google's reason when it gave one (often a setup problem).
   static Future<({bool ok, bool cancelled, String? error})>
   signInWithGoogle() async {
     if (!enabled) return (ok: true, cancelled: false, error: null);
@@ -115,12 +115,17 @@ abstract final class AuthRepo {
       );
       return (ok: true, cancelled: false, error: null);
     } on GoogleSignInException catch (e) {
+      // Visible in `adb logcat` on a release build too, for diagnosing setup.
+      debugPrint('Google sign-in: ${e.code.name} ${e.description ?? ''}');
       return switch (e.code) {
+        // Credential Manager also reports setup problems (no Android OAuth
+        // client for this package + signing key, no Google account on the
+        // phone) as a cancellation, so the reason is passed on.
         GoogleSignInExceptionCode.canceled ||
         GoogleSignInExceptionCode.interrupted => (
           ok: false,
           cancelled: true,
-          error: null,
+          error: e.description,
         ),
         GoogleSignInExceptionCode.clientConfigurationError ||
         GoogleSignInExceptionCode.providerConfigurationError => (
@@ -140,6 +145,26 @@ abstract final class AuthRepo {
       return (ok: false, cancelled: false, error: e.message);
     } catch (e) {
       return (ok: false, cancelled: false, error: e.toString());
+    }
+  }
+
+  /// Google sign-in through the browser, for phones where the in-app sheet
+  /// fails. Returns whether the browser opened; the session arrives later on
+  /// [changes], through the login-callback link in AndroidManifest.xml. That
+  /// link must be in Supabase → Authentication → URL Configuration →
+  /// Redirect URLs, or the browser ends on the website instead.
+  static Future<bool> openGoogleInBrowser() async {
+    if (!enabled) return false;
+    try {
+      return await Api.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: 'in.akhandbharatacademy.app://login-callback',
+        authScreenLaunchMode: LaunchMode.externalApplication,
+        queryParams: {'prompt': 'select_account'},
+      );
+    } catch (e) {
+      debugPrint('Google browser sign-in: $e');
+      return false;
     }
   }
 

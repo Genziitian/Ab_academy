@@ -490,6 +490,7 @@ export const en = {
     browseLink: "Browse",
     viewLink: "View",
 
+    joinNow: "Join now",
     liveNow: "Live now",
     scheduledTag: "Scheduled",
     nextLive: "Next live class",

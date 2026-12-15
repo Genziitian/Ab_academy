@@ -7,24 +7,47 @@ re-read the linked pages before each submission.
 
 ### 1. Selling courses inside the app (Payments policy) — **highest risk**
 
-Courses are digital content used inside the app, so Google Play's Payments
-policy applies: in-app purchases must go through **Google Play Billing**.
-The app currently sells through **Razorpay** only.
+Courses are digital content, so the app sells them through **Google Play
+Billing**. In India, BillDesk may be offered **beside** Google Play on Google's
+own choice screen ("user choice billing"); there is no BillDesk-only option.
+The code is in place for both. Nothing can be sold until these are done, in
+this order:
 
-For users in India, Google lets developers offer an **alternative billing
-system alongside Play Billing** ("user choice billing"), with a reduced Play
-service fee on alternative transactions. To keep Razorpay you must:
+**Google Play**
 
-1. Enrol in the India alternative billing programme in Play Console.
-2. Integrate Play Billing as well, and show the Play-required choice screen.
-3. Report each Razorpay transaction to Google through the Play Developer API.
+1. Play Console → Payments profile set up, then **Monetize → Products**: one
+   one-time product per course, at the same price as the website.
+2. Run the migrations `20261128000100_play_billing.sql` and
+   `20261210000100_billdesk_alternative_billing.sql`.
+3. Link each course to its product:
+   `update public.courses set play_product_id = 'course_physics_12' where id = '…';`
+4. Google Cloud: enable **Google Play Android Developer API**, create a service
+   account and JSON key. Play Console → Users and permissions → invite it with
+   *View financial data* and *Manage orders and subscriptions*.
+5. `supabase secrets set PLAY_PACKAGE_NAME=in.akhandbharatacademy.app PLAY_SA_EMAIL=… PLAY_SA_PRIVATE_KEY=…`
+   (comma-separate packages if the study app uses it too), then
+   `supabase functions deploy play-billing --no-verify-jwt`.
+6. Call `play-billing` with `{"action":"sync_refunds"}` daily (service-role key).
+7. Test with a licence tester on the internal testing track.
 
-The other compliant option is to **not sell in the app**: remove checkout
-from the app and let students buy on the website only, without in-app links
-or prompts to buy elsewhere. Pick one before the first upload.
+**BillDesk (after Google confirms enrolment)**
+
+1. Play Console → Play apps settings → Monetization settings → **Alternative
+   billing**: accept the terms, opt this app in, upload the payment logos.
+   Google also asks for PCI DSS compliance and a way to report fraud.
+2. Check the URLs and fields in `supabase/functions/billdesk/index.ts` against
+   BillDesk's integration kit; they have not been tested with BillDesk yet.
+3. Set the `BILLDESK_*` secrets listed at the top of that file and deploy
+   `billdesk --no-verify-jwt`. Start with `BILLDESK_ENV=uat`.
+4. Call `billdesk` with `{"action":"report_pending"}` hourly (service-role
+   key): Google requires every sale to be reported within 24 hours.
+5. Build with `--dart-define=BILLDESK=true`. Without it the app sells through
+   Google Play only.
+6. Refunds: refund in BillDesk's dashboard, then call `billdesk` with
+   `{"action":"refund","order_id":"…"}`.
 
 - [Understanding Google Play's Payments policy](https://support.google.com/googleplay/android-developer/answer/10281818)
-- [Alternative billing systems (users)](https://support.google.com/googleplay/answer/11174377)
+- [User choice billing in India](https://support.google.com/googleplay/android-developer/answer/13306652)
 
 ### 2. Target API level — done in code
 
@@ -118,7 +141,7 @@ Files are in `apps/mobile/store/`.
 | Terms, refund policy | `/terms`, `/refund`, also in App → More |
 | Screenshots of paid content blocked | `FLAG_SECURE` on lecture and notes screens |
 | No backup of app data | `allowBackup="false"` + data extraction rules |
-| Minimal permissions | Build 8: `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `VIBRATE`, `WAKE_LOCK`, Firebase `RECEIVE`, plus `USE_BIOMETRIC`/`USE_FINGERPRINT` from `androidx.biometric` (normal permissions, no declaration). Razorpay SDK removed from the app (it added NFC and phone-state). |
+| Minimal permissions | Build 8: `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `VIBRATE`, `WAKE_LOCK`, Firebase `RECEIVE`, plus `USE_BIOMETRIC`/`USE_FINGERPRINT` from `androidx.biometric` (normal permissions, no declaration). Razorpay SDK removed from the app (it added NFC and phone-state). Next build adds `com.android.vending.BILLING` for Google Play Billing. |
 | Report objectionable posts (UGC policy) | Lecture → Discussion → **Report** under every post by someone else; opens a support ticket staff review |
 | No fake ratings | Course star ratings are hidden in the app until they come from real reviews |
 
@@ -140,7 +163,7 @@ in transit; users can request deletion):
 | Other user-generated content (doubts, comments, tickets) | Yes | App functionality |
 | App interactions (lectures and notes opened) | Yes | App functionality |
 | Device or other IDs (push token) | Yes | App functionality (notifications) |
-| Financial info (card / UPI) | **No** — the app takes no payments; the website's Razorpay checkout never sends card/UPI data to us |
+| Financial info (card / UPI) | **No** — Google Play takes the payment. Review this answer before turning BillDesk on: its page opens inside the app |
 
 Shared with: none for advertising. Service providers (Supabase,
 Google/Firebase, YouTube) process data on our behalf, which Play does not

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
+import 'data/remote/play_store.dart';
 import 'data/remote/push_service.dart';
 import 'data/remote/supabase_client.dart';
 import 'l10n/lang.dart';
@@ -20,6 +23,7 @@ Future<void> main() async {
   // mock data with no env vars and no google-services.json.
   await Api.init();
   await PushService.init();
+  unawaited(PlayStore.sync());
 
   // Read before the first frame so the app never flashes the wrong language.
   // Hindi month and weekday names for dates (calendar, deletion dates).

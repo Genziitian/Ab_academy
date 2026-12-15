@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../mock/mock_data.dart';
@@ -5,6 +7,7 @@ import '../models/content.dart';
 import '../models/course.dart';
 import '../models/user.dart';
 import '../remote/auth_repository.dart';
+import '../remote/play_store.dart';
 import '../remote/push_service.dart';
 import '../remote/repositories.dart';
 import '../../l10n/strings.dart';
@@ -32,6 +35,7 @@ class SessionNotifier extends Notifier<Student?> {
     await refreshFromBackend();
     // Attach this device's push token to the student who just signed in.
     await PushService.claimTokenForCurrentUser();
+    unawaited(PlayStore.sync());
   }
 
   /// Re-reads the profile from Supabase, falling back to the mock student so a
@@ -379,10 +383,6 @@ final downloadsProvider =
     );
 
 // --------------------------------------------------------------- checkout
-
-final paymentMethodProvider = NotifierProvider<SelectionNotifier, String>(
-  () => SelectionNotifier('UPI'),
-);
 
 // ----------------------------------------------------------------- profile
 

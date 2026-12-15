@@ -42,7 +42,7 @@ class HomeScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(bannersProvider);
-            ref.invalidate(upcomingSessionsProvider);
+            ref.invalidate(liveScheduleProvider);
             ref.invalidate(remoteCatalogProvider(null));
             ref.invalidate(remoteMyCoursesProvider);
             await ref.read(notificationsProvider.notifier).refresh();

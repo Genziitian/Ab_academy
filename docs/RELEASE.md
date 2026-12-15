@@ -230,9 +230,9 @@ flutter build appbundle --release \
   --dart-define=SUPABASE_ANON_KEY=your_anon_key
 ```
 
-Google sign-in needs no define: it opens an external browser and returns
-through the `in.akhandbharatacademy.app://login-callback` deep link, so the
-Google client id lives only in the Supabase dashboard. That redirect must be
+Google sign-in needs no define. It uses Android's account sheet (section 5);
+if that fails the app offers the browser, which returns through the
+`in.akhandbharatacademy.app://login-callback` deep link. That redirect must be
 listed under Authentication -> URL Configuration -> Redirect URLs.
 
 Output: `build/app/outputs/bundle/release/app-release.aab`.

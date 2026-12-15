@@ -27,9 +27,11 @@ say otherwise.
   4. **No fake ratings, no result promises** ("guaranteed marks", "board-ready",
      "topper"). Course star ratings stay hidden until real.
   5. **Every post by another student keeps its Report button** (Play UGC policy).
-  6. **In-app purchase stays off and there is no payment SDK in the app.** Never pass `--dart-define=IN_APP_PURCHASE=true`
-     for a Play build. Play requires Play Billing for digital courses; students
-     buy on the website.
+  6. **In-app purchase is Google Play Billing** (`play_store.dart`). BillDesk
+     may appear only beside it on Google's user choice screen: pass
+     `--dart-define=BILLDESK=true` only after Google confirms enrolment, and
+     keep the server's report to Google (`supabase/functions/billdesk`). No other
+     payment SDK or method, and no links to pay on the website.
 - Package name `in.akhandbharatacademy.app` is permanent. Do not change it.
 - User-facing name is **AB Academy** (Hindi: AB अकादमी). Do not show
   "Akhand Bharat" anywhere a user can see.

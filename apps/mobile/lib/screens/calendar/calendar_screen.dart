@@ -7,6 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/schedule.dart';
 import '../../data/providers/app_providers.dart';
+import '../../data/providers/remote_providers.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -49,6 +50,24 @@ List<ScheduleItem> _agendaFor(DateTime date) {
   ];
 }
 
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// A real class as a row of the day agenda.
+ScheduleItem _itemFor(LiveSession s) {
+  final starts = s.startsAt!;
+  return ScheduleItem(
+    timeLabel: DateFormat.jm(tx.hindi ? 'hi' : null).format(starts),
+    title: tx.subject(s.subject),
+    subtitle: '${s.title} · ${s.teacherName}',
+    kind: SessionKind.live,
+    subject: s.subject,
+    isNow: s.status == LiveStatus.liveNow,
+    joinable: s.status == LiveStatus.liveNow,
+    lessonId: s.lessonId,
+  );
+}
+
 /// 15 · Calendar — month grid with event dots, agenda for the chosen day.
 class CalendarScreen extends StatelessWidget {
   const CalendarScreen({super.key});
@@ -76,7 +95,41 @@ class CalendarView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(calendarMonthProvider);
     final selected = ref.watch(calendarDayProvider);
-    final agenda = _agendaFor(selected);
+
+    // Real classes with a backend; the sample marks and agenda without one.
+    final List<LiveSession>? sessions;
+    final List<LiveSession>? selectedMonth;
+    if (ref.watch(hasBackendProvider)) {
+      final now = ref.watch(clockProvider).value ?? DateTime.now();
+      List<LiveSession> load(DateTime m) => [
+        for (final s
+            in ref
+                    .watch(monthSessionsProvider(DateTime(m.year, m.month)))
+                    .value ??
+                const <LiveSession>[])
+          if (s.startsAt != null) s.at(now),
+      ];
+      sessions = load(month);
+      selectedMonth = _sameDay(DateTime(selected.year, selected.month), month)
+          ? sessions
+          : load(selected);
+    } else {
+      sessions = null;
+      selectedMonth = null;
+    }
+
+    SessionKind? markOn(DateTime date) => sessions == null
+        ? _markOn(date)
+        : sessions.any((s) => _sameDay(s.startsAt!, date))
+        ? SessionKind.live
+        : null;
+
+    final agenda = selectedMonth == null
+        ? _agendaFor(selected)
+        : [
+            for (final s in selectedMonth)
+              if (_sameDay(s.startsAt!, selected)) _itemFor(s),
+          ];
 
     return Column(
       children: [
@@ -106,7 +159,10 @@ class CalendarView extends ConsumerWidget {
                       // when there is no back button in front of it.
                       padding: EdgeInsets.only(left: onBack == null ? 12 : 0),
                       child: Text(
-                        DateFormat('MMMM y', tx.hindi ? 'hi' : null).format(month),
+                        DateFormat(
+                          'MMMM y',
+                          tx.hindi ? 'hi' : null,
+                        ).format(month),
                         textAlign: onBack == null
                             ? TextAlign.left
                             : TextAlign.center,
@@ -142,6 +198,7 @@ class CalendarView extends ConsumerWidget {
                 child: _MonthGrid(
                   month: month,
                   selected: selected,
+                  markOn: markOn,
                   onSelect: ref.read(calendarDayProvider.notifier).select,
                 ),
               ),
@@ -153,7 +210,10 @@ class CalendarView extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
             children: [
               Text(
-                DateFormat('EEEE, d MMMM', tx.hindi ? 'hi' : null).format(selected),
+                DateFormat(
+                  'EEEE, d MMMM',
+                  tx.hindi ? 'hi' : null,
+                ).format(selected),
                 style: AppText.tabular(15, FontWeight.w600),
               ),
               const SizedBox(height: 10),
@@ -179,11 +239,13 @@ class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     required this.month,
     required this.selected,
+    required this.markOn,
     required this.onSelect,
   });
 
   final DateTime month;
   final DateTime selected;
+  final SessionKind? Function(DateTime) markOn;
   final ValueChanged<DateTime> onSelect;
 
   @override
@@ -233,6 +295,7 @@ class _MonthGrid extends StatelessWidget {
                         }(),
                         selected: selected,
                         today: today,
+                        markOn: markOn,
                         onSelect: onSelect,
                       ),
                     ),
@@ -250,19 +313,21 @@ class _DayCell extends StatelessWidget {
     required this.date,
     required this.selected,
     required this.today,
+    required this.markOn,
     required this.onSelect,
   });
 
   final DateTime? date;
   final DateTime selected;
   final DateTime today;
+  final SessionKind? Function(DateTime) markOn;
   final ValueChanged<DateTime> onSelect;
 
   @override
   Widget build(BuildContext context) {
     if (date == null) return const SizedBox(height: 38);
     final on = date == selected;
-    final kind = _markOn(date!);
+    final kind = markOn(date!);
     return GestureDetector(
       onTap: () => onSelect(date!),
       behavior: HitTestBehavior.opaque,
@@ -356,7 +421,11 @@ class _AgendaCard extends StatelessWidget {
               color: AppColors.primary,
               borderRadius: AppRadius.xs,
               child: InkWell(
-                onTap: () => context.push(Routes.liveRoom),
+                onTap: () => context.push(
+                  item.lessonId != null
+                      ? Routes.lesson(item.lessonId!)
+                      : Routes.liveRoom,
+                ),
                 borderRadius: AppRadius.xs,
                 child: SizedBox(
                   height: 36,

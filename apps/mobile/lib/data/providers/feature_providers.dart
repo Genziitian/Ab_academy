@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../config/env.dart';
 import '../mock/mock_data.dart';
 import '../models/content.dart';
 import '../models/lesson_extras.dart';
@@ -11,15 +10,18 @@ import '../models/ticket.dart';
 import '../remote/auth_repository.dart';
 import '../remote/repositories.dart';
 import 'app_providers.dart';
+import 'remote_providers.dart';
 import '../../l10n/strings.dart';
 
 // ----------------------------------------------------------- live sessions
 
-/// Sample sessions only for the offline design preview. With a backend the
-/// list is empty until live classes are scheduled (classes start 16 Nov).
-final liveSessionsProvider = Provider<List<LiveSession>>(
-  (ref) => Env.hasBackend ? const [] : MockData.liveSessions,
-);
+/// The Live tab's sessions, each with its status as of now: real classes
+/// with a backend, the samples for the offline design preview.
+final liveSessionsProvider = Provider<List<LiveSession>>((ref) {
+  final now = ref.watch(clockProvider).value ?? DateTime.now();
+  final all = ref.watch(liveScheduleProvider).value ?? const <LiveSession>[];
+  return [for (final s in all) s.at(now)];
+});
 
 final liveSessionByIdProvider = Provider.family<LiveSession, String>((ref, id) {
   return MockData.liveSessions.firstWhere(
@@ -32,10 +34,16 @@ final liveSessionByIdProvider = Provider.family<LiveSession, String>((ref, id) {
 final groupedLiveSessionsProvider =
     Provider<Map<LiveStatus, List<LiveSession>>>((ref) {
       final all = ref.watch(liveSessionsProvider);
-      return {
+      final grouped = {
         for (final status in LiveStatus.values)
           status: all.where((s) => s.status == status).toList(),
       };
+      // Real past classes most recent first; the rest stay soonest first.
+      final past = grouped[LiveStatus.ended]!;
+      if (past.every((s) => s.startsAt != null)) {
+        past.sort((a, b) => b.startsAt!.compareTo(a.startsAt!));
+      }
+      return grouped;
     });
 
 // --------------------------------------------------------------- lectures

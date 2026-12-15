@@ -491,6 +491,7 @@ export const hi: Dict = {
     browseLink: "देखें",
     viewLink: "देखें",
 
+    joinNow: "अभी जुड़ें",
     liveNow: "अभी लाइव",
     scheduledTag: "तय",
     nextLive: "अगली लाइव क्लास",

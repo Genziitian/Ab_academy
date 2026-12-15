@@ -44,7 +44,8 @@ class _LiveSessionsViewState extends ConsumerState<LiveSessionsView> {
         SegmentedTabs(
           tabs: [tx.upcoming, tx.past],
           selected: _tab == 'Upcoming' ? tx.upcoming : tx.past,
-          onSelected: (label) => setState(() => _tab = label == tx.upcoming ? 'Upcoming' : 'Past'),
+          onSelected: (label) =>
+              setState(() => _tab = label == tx.upcoming ? 'Upcoming' : 'Past'),
         ),
         const SizedBox(height: 16),
         if (list.isEmpty)
@@ -113,7 +114,11 @@ class _LiveNowCard extends StatelessWidget {
             color: Colors.white,
             borderRadius: AppRadius.xs,
             child: InkWell(
-              onTap: () => context.push(Routes.liveRoom),
+              onTap: () => context.push(
+                session.lessonId != null
+                    ? Routes.lesson(session.lessonId!)
+                    : Routes.liveRoom,
+              ),
               borderRadius: AppRadius.xs,
               child: SizedBox(
                 height: 42,
@@ -149,9 +154,19 @@ class _SessionRow extends StatelessWidget {
     final palette = SubjectPalette.fromName(session.subject);
     final past = session.status == LiveStatus.ended;
     return InkWell(
-      onTap: () => past
-          ? context.push(Routes.lesson('ch1-l3'))
-          : context.push(Routes.liveLobby),
+      onTap: () {
+        final lesson = session.lessonId;
+        if (past) {
+          // A real class plays back its lesson; the samples open a sample one.
+          context.push(Routes.lesson(lesson ?? 'ch1-l3'));
+        } else if (lesson == null) {
+          context.push(Routes.liveLobby);
+        } else {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(tx.joinOpensSoon)));
+        }
+      },
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../config/academy.dart';
+import '../../config/env.dart';
+import '../../config/india_states.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/course.dart';
 import '../../data/providers/app_providers.dart';
@@ -20,14 +22,15 @@ import '../../widgets/buttons.dart';
 import '../../widgets/brand_art.dart';
 import '../../widgets/common.dart';
 import '../../widgets/ui_kit.dart';
-import '../onboarding/setup_class_screen.dart';
+import 'billdesk_screen.dart';
 import '../../l10n/strings.dart';
 
-/// 25 · Checkout — the course, what it includes, how to pay, the total.
+/// 25 · Checkout — the course, what it includes, the total.
 ///
-/// With Supabase configured, "Pay" sells the course for real through
-/// [PaymentService]. On mock data it completes a test enrolment and
-/// the success screen says nothing was charged.
+/// With Supabase configured, "Pay" sells the course through
+/// [PaymentService] (Google Play, or BillDesk when the student picks it). On
+/// mock data it completes a test enrolment and the success screen says
+/// nothing was charged.
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key, required this.courseId});
 
@@ -41,15 +44,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _payments = PaymentService();
   bool _paying = false;
 
+  /// For GST: Google requires the buyer's state on every BillDesk sale.
+  String? _state;
+
   String get courseId => widget.courseId;
 
-  @override
-  void dispose() {
-    _payments.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pay(Course course, String method) async {
+  Future<void> _pay(Course course) async {
     if (_paying) return;
 
     if (!ref.read(hasBackendProvider)) {
@@ -59,10 +59,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           courseId: course.id,
           orderId: MockData.orderId,
           amountInr: course.priceInr,
-          method: method,
+          method: 'Google Play',
           testMode: true,
         ),
       );
+      return;
+    }
+
+    if (Env.billDesk && _state == null) {
+      showDemoSnack(context, tx.chooseState);
       return;
     }
 
@@ -70,7 +75,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     try {
       final receipt = await _payments.buy(
         courseId: course.id,
-        methodLabel: method,
+        amountInr: course.priceInr,
+        state: _state,
+        openPaymentPage: (page) => Navigator.of(context).push<String>(
+          MaterialPageRoute(builder: (_) => BillDeskScreen(page: page)),
+        ),
       );
       // The new enrolment shows up in My courses and the store.
       ref.invalidate(remoteMyCoursesProvider);
@@ -92,10 +101,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     final remote = ref.watch(remoteCourseProvider(courseId)).value;
     final Course course = remote ?? ref.watch(courseByIdProvider(courseId));
-    final method = ref.watch(paymentMethodProvider);
-    final selected = _methods.any((m) => m.name == method)
-        ? method
-        : _methods.first.name;
     final teacher = course.teachers.isEmpty
         ? tx.teacherName
         : course.teachers.first.displayName;
@@ -201,20 +206,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          Text(tx.payWith, style: AppText.sectionTitle),
-          const SizedBox(height: 12),
-          for (final option in _methods) ...[
-            _MethodRow(
-              icon: option.icon,
-              name: option.label,
-              subtitle: option.subtitle,
-              selected: selected == option.name,
-              onTap: () =>
-                  ref.read(paymentMethodProvider.notifier).select(option.name),
+          if (Env.billDesk) ...[
+            DropdownButtonFormField<String>(
+              value: _state,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: tx.yourState,
+                border: const OutlineInputBorder(),
+              ),
+              items: [
+                for (final s in indiaStates)
+                  DropdownMenuItem(
+                    value: s,
+                    child: Text(stateLabel(s), overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: _paying ? null : (s) => setState(() => _state = s),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
           ],
-          const SizedBox(height: 14),
           _Summary(course: course),
           const SizedBox(height: 16),
           Row(
@@ -262,82 +272,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 child: PrimaryButton(
                   label: _paying ? tx.openingPayment : tx.paySecurely,
                   enabled: !_paying,
-                  onPressed: () => _pay(course, selected),
+                  onPressed: () => _pay(course),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// `name` is the stored method id; `label` is what the student reads.
-List<({String name, String label, String subtitle, IconData icon})> get _methods => [
-  (
-    name: 'UPI',
-    label: 'UPI',
-    subtitle: tx.upiApps,
-    icon: LucideIcons.smartphone,
-  ),
-  (
-    name: 'Card / Net banking',
-    label: tx.cardNetbanking,
-    subtitle: tx.cardBanks,
-    icon: LucideIcons.creditCard,
-  ),
-];
-
-class _MethodRow extends StatelessWidget {
-  const _MethodRow({
-    required this.icon,
-    required this.name,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String name;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primaryTint : AppColors.surface,
-            borderRadius: AppRadius.md,
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              TintIcon(icon: icon, color: AppColors.primary, size: 40),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name, style: AppText.cardTitle),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: AppText.meta),
-                  ],
-                ),
-              ),
-              RadioDot(selected: selected, size: 20),
             ],
           ),
         ),
