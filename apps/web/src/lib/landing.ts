@@ -56,13 +56,6 @@ export const SYLLABUS: Record<SubjectKey, string[]> = {
     "Solutions",
     "Electrochemistry",
     "Chemical Kinetics",
-    "d- & f-Block Elements",
-    "Coordination Compounds",
-    "Haloalkanes & Haloarenes",
-    "Alcohols, Phenols & Ethers",
-    "Aldehydes & Ketones",
-    "Amines",
-    "Biomolecules",
   ],
   Maths: [
     "Relations & Functions",

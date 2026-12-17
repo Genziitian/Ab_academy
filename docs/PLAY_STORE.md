@@ -95,7 +95,7 @@ WHAT YOU GET
 
 COURSES
 • Class 12 Physics Crash Course — 14 chapters
-• Class 12 Chemistry Crash Course — 10 chapters
+• Class 12 Physical Chemistry Crash Course — 3 chapters
 • Class 12 Maths Crash Course — 13 chapters
 
 BUILT FOR CLASS 12 STUDENTS
