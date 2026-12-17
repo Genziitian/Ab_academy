@@ -668,7 +668,7 @@ class S {
     'हर क्लास अजीत सर ख़ुद रिकॉर्ड करते हैं और हर लाइव डाउट सेशन ख़ुद लेते हैं।',
   );
   String get wwdPriced => _('Priced for every student', 'हर छात्र की पहुँच में');
-  String get wwdPricedBody => _('₹249 a subject, with a free demo class to try first.', '₹249 प्रति विषय, पहले आज़माने के लिए मुफ़्त डेमो क्लास।');
+  String get wwdPricedBody => _('From ₹99 a subject, with a free demo class to try first.', '₹99 से प्रति विषय, पहले आज़माने के लिए मुफ़्त डेमो क्लास।');
   String get report => _('Report', 'रिपोर्ट करें');
   String get reportTitle => _('Report this post?', 'इस पोस्ट को रिपोर्ट करें?');
   String get reportBody => _(

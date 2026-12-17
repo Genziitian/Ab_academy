@@ -208,7 +208,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 24),
           if (Env.billDesk) ...[
             DropdownButtonFormField<String>(
-              value: _state,
+              initialValue: _state,
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: tx.yourState,

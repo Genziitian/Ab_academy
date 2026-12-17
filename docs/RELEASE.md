@@ -135,7 +135,7 @@ an **Android** OAuth client:
 |---|---|
 | Release (`~/aba-upload.jks`) | `A1:58:98:52:FF:A1:57:AB:2F:50:59:25:61:68:C3:81:6B:DE:9A:87` |
 | Debug (`~/.android/debug.keystore`, this machine) | `7C:71:E4:FB:C1:E9:04:8B:4C:D5:DC:8A:09:D1:FA:83:AD:B7:7A:A0` |
-| Play Store | the **App signing key** SHA-1 from Play Console → Setup → App integrity |
+| Play Store (App signing key, Play Console → App integrity) | `F8:43:C3:E7:0C:68:4B:16:BE:B2:D4:29:C1:9B:C6:AD:90:1C:1A:D8` |
 
 No code change or rebuild is needed afterwards; the client can take a few
 minutes to take effect. Until it exists, Google answers
@@ -196,6 +196,10 @@ banner disappears. Without them the site still builds and serves the catalog
 from mock data.
 
 ## 9. Build the mobile app
+
+Needs **Flutter 3.38 or newer**: Play only accepts Play Billing Library 8+,
+and the plugin that ships it requires that version. On the owner's Mac it is
+in `~/flutter-3.38.10/bin/flutter`; the default `flutter` there is 3.32.
 
 ### Signing key (once, and never lose it)
 
