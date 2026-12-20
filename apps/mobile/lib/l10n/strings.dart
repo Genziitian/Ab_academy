@@ -169,17 +169,6 @@ class S {
   String get tabMore => _('More', 'और');
 
   // ------------------------------------------------------- onboarding
-  String get introLiveTitle => _('Recorded classes', 'रिकॉर्डेड क्लास');
-  String get introLiveBody => _(
-    'Every chapter taught by Ajit Sir. Watch any lecture again whenever you need it.',
-    'हर अध्याय अजीत सर पढ़ाते हैं। कोई भी लेक्चर जब चाहें दोबारा देखें।',
-  );
-  String get introNotesTitle => _('Premium notes & important questions', 'प्रीमियम नोट्स और ज़रूरी सवाल');
-  String get introNotesBody => _(
-    'Premium notes, the most important questions, a subject summary and answers to your doubts — all in one app.',
-    'प्रीमियम नोट्स, सबसे ज़रूरी सवाल, विषय का सारांश और आपके डाउट के जवाब — सब एक ऐप में।',
-  );
-  String get skip => _('Skip', 'छोड़ें');
   String get tagline => _('LEARN  •  PRACTISE  •  REVISE', 'सीखें  •  अभ्यास  •  दोहराएँ');
   String get taglineSub => _('CLASS 12 SCIENCE', 'कक्षा 12 विज्ञान');
 

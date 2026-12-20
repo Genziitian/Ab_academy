@@ -4,15 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/providers/app_providers.dart';
 import '../../data/remote/auth_repository.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../widgets/ui_kit.dart';
 import '../../l10n/strings.dart';
 
 const _bg = Color(0xFFF7F3EC);
@@ -21,11 +18,15 @@ const _saffron = Color(0xFFE8742A);
 const _gold = Color(0xFFC9A15A);
 const _muted = Color(0xFF5E554B);
 
-/// Each slide stays this long before the next one slides in.
-const _slideTime = Duration(milliseconds: 2500);
+/// The logo stays at least this long, so the opening never just flashes.
+const _minShow = Duration(milliseconds: 700);
 
-/// 01 · Opening screen. First launch: three intro slides that advance on
-/// their own, with Skip. Later launches: just the logo slide, briefly.
+/// A slow network never keeps a signed-in student on the logo longer than
+/// this; Home loads the rest by itself.
+const _maxWait = Duration(seconds: 5);
+
+/// 01 · Opening screen: the logo while the app checks for a saved session,
+/// then straight to Home (signed in) or Login. No slides, nothing to skip.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -34,92 +35,45 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
-  static const _seenKey = 'intro_seen_v1';
-
-  final _pages = PageController();
-  Timer? _timer;
-  int _page = 0;
-  int _count = 1;
-  bool _leaving = false;
+  final _opened = DateTime.now();
+  Timer? _go;
 
   @override
   void initState() {
     super.initState();
-    _start();
+    _route();
   }
 
-  Future<void> _start() async {
-    var firstLaunch = false;
+  Future<void> _route() async {
+    var target = Routes.login;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      firstLaunch = !(prefs.getBool(_seenKey) ?? false);
-      if (firstLaunch) await prefs.setBool(_seenKey, true);
+      if (AuthRepo.enabled && AuthRepo.isSignedIn) {
+        await ref
+            .read(sessionProvider.notifier)
+            .signIn()
+            .timeout(_maxWait, onTimeout: () {});
+        final needsProfile = ref.read(sessionProvider)?.needsProfile ?? false;
+        target = needsProfile ? Routes.profileSetup : Routes.home;
+      }
     } catch (_) {
-      // No storage (tests): behave like a returning student.
+      // Whatever goes wrong, never leave the student stuck on the logo.
+      if (AuthRepo.enabled && AuthRepo.isSignedIn) target = Routes.home;
     }
     if (!mounted) return;
-    setState(() => _count = firstLaunch ? 3 : 1);
-    _timer = Timer.periodic(
-      firstLaunch ? _slideTime : const Duration(milliseconds: 2000),
-      (_) => _next(),
-    );
-  }
-
-  void _next() {
-    if (_page + 1 >= _count) {
-      _route();
-      return;
-    }
-    _pages.animateToPage(
-      _page + 1,
-      duration: const Duration(milliseconds: 450),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  /// A session saved from an earlier launch goes straight to Home; only a
-  /// signed-out student sees the login screen.
-  Future<void> _route() async {
-    if (_leaving) return;
-    _leaving = true;
-    _timer?.cancel();
-    if (AuthRepo.enabled && AuthRepo.isSignedIn) {
-      await ref.read(sessionProvider.notifier).signIn();
-      if (!mounted) return;
-      final needsProfile = ref.read(sessionProvider)?.needsProfile ?? false;
-      context.go(needsProfile ? Routes.profileSetup : Routes.home);
-      return;
-    }
-    if (mounted) context.go(Routes.login);
+    final left = _minShow - DateTime.now().difference(_opened);
+    _go = Timer(left.isNegative ? Duration.zero : left, () {
+      if (mounted) context.go(target);
+    });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
-    _pages.dispose();
+    _go?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final slides = <Widget>[
-      const _LogoSlide(),
-      _FeatureSlide(
-        icon: LucideIcons.video,
-        gradientIndex: 0,
-        title: tx.introLiveTitle,
-        body:
-            tx.introLiveBody,
-      ),
-      _FeatureSlide(
-        icon: LucideIcons.fileText,
-        gradientIndex: 1,
-        title: tx.introNotesTitle,
-        body:
-            tx.introNotesBody,
-      ),
-    ].take(_count).toList();
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -141,72 +95,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 ),
               ),
             ),
-            SafeArea(
+            const SafeArea(
               child: Column(
                 children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 8, 16, 0),
-                      child: TextButton(
-                        onPressed: _route,
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.7),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 10,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                        child: Text(
-                          tx.skip,
-                          style: AppText.tabular(
-                            15,
-                            FontWeight.w600,
-                            color: _navy,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: PageView(
-                      controller: _pages,
-                      onPageChanged: (i) {
-                        setState(() => _page = i);
-                        // A manual swipe restarts the countdown.
-                        _timer?.cancel();
-                        _timer = Timer.periodic(_slideTime, (_) => _next());
-                      },
-                      children: slides,
-                    ),
-                  ),
+                  Expanded(child: _LogoSlide()),
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 40, top: 12),
-                    child: _count > 1
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (var i = 0; i < _count; i++)
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 250),
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  width: i == _page ? 22 : 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: i == _page
-                                        ? AppColors.primary
-                                        : const Color(0xFFD9CFBF),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                ),
-                            ],
-                          )
-                        : const _LoadingDots(),
+                    padding: EdgeInsets.only(bottom: 40, top: 12),
+                    child: _LoadingDots(),
                   ),
                 ],
               ),
@@ -273,86 +168,9 @@ class _LogoSlide extends StatelessWidget {
             const SizedBox(height: 18),
             Container(width: 52, height: 3, color: _gold),
             const SizedBox(height: 18),
-            Text(
-              tx.tagline,
-              textAlign: TextAlign.center,
-              style: tagline,
-            ),
+            Text(tx.tagline, textAlign: TextAlign.center, style: tagline),
             const SizedBox(height: 6),
-            Text(
-              tx.taglineSub,
-              textAlign: TextAlign.center,
-              style: tagline,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FeatureSlide extends StatelessWidget {
-  const _FeatureSlide({
-    required this.icon,
-    required this.gradientIndex,
-    required this.title,
-    required this.body,
-  });
-
-  final IconData icon;
-  final int gradientIndex;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final gradient = gradientIndex == 0
-        ? AppGradients.orange
-        : AppGradients.green;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 36),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 150,
-              height: 150,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: GradientIcon(
-                icon: icon,
-                gradient: gradient,
-                size: 96,
-                iconSize: 44,
-                round: true,
-              ),
-            ),
-            const SizedBox(height: 32),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppText.tabular(
-                26,
-                FontWeight.w600,
-                color: _navy,
-              ).copyWith(letterSpacing: -0.3),
-            ),
-            const SizedBox(height: 18),
-            Container(width: 52, height: 3, color: _gold),
-            const SizedBox(height: 18),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: AppText.tabular(
-                16,
-                FontWeight.w400,
-                color: _muted,
-              ).copyWith(height: 1.5),
-            ),
+            Text(tx.taglineSub, textAlign: TextAlign.center, style: tagline),
           ],
         ),
       ),
