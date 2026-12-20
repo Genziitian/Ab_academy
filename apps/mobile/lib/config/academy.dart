@@ -30,6 +30,10 @@ abstract final class Academy {
   /// Lectures promised in every crash course, shown as "20+ lectures".
   static const lecturesPlus = 20;
 
+  /// Live classes are off for now: their screens and links send students home.
+  /// Matches LIVE_CLASSES in apps/web/src/lib/landing.ts.
+  static const liveClasses = false;
+
   /// Date shown on the policy pages; matches LEGAL_UPDATED on the website.
   static const policiesUpdated = '3 November 2026';
 }

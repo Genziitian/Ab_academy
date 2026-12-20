@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../../config/academy.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -45,10 +46,7 @@ class AcademicsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 48),
           children: [
-            PageTitle(
-              title: tx.academics,
-              subtitle: tx.academicsLead,
-            ),
+            PageTitle(title: tx.academics, subtitle: tx.academicsLead),
             const SizedBox(height: 16),
             const Divider(color: AppColors.border, height: 1),
             const SizedBox(height: 22),
@@ -102,21 +100,14 @@ class AcademicsSectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (title, subtitle, Widget body) = switch (section) {
-      'calendar' => (
-        tx.calendar,
-        tx.calendarLead,
-        const CalendarView(),
-      ),
-      'notes' => (
-        tx.classNotesTitle,
-        tx.classNotesLead,
-        const NotesView(),
-      ),
-      _ => (
+      'calendar' => (tx.calendar, tx.calendarLead, const CalendarView()),
+      'notes' => (tx.classNotesTitle, tx.classNotesLead, const NotesView()),
+      'live' when Academy.liveClasses => (
         tx.liveSessions,
         tx.liveSessionsLead,
         const LiveSessionsView(),
       ),
+      _ => (tx.classNotesTitle, tx.classNotesLead, const NotesView()),
     };
     return Scaffold(
       backgroundColor: AppColors.background,

@@ -1,3 +1,4 @@
+import '../config/academy.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -149,6 +150,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       GoRoute(
         path: '/academics/:section',
+        redirect: (_, state) =>
+            !Academy.liveClasses && state.pathParameters['section'] == 'live'
+            ? Routes.home
+            : null,
         builder: (_, state) =>
             AcademicsSectionScreen(section: state.pathParameters['section']!),
       ),
@@ -181,7 +186,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
         builder: (_, _) => const AcademicsScreen(),
       ),
-      GoRoute(path: '/live', redirect: (_, _) => Routes.live),
+      GoRoute(
+        path: '/live',
+        redirect: (_, _) => Academy.liveClasses ? Routes.live : Routes.home,
+      ),
       GoRoute(path: '/notes', redirect: (_, _) => Routes.notes),
       GoRoute(path: '/materials', redirect: (_, _) => Routes.notes),
       GoRoute(
@@ -192,10 +200,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.liveLobby,
+        redirect: (_, _) => Academy.liveClasses ? null : Routes.home,
         builder: (_, _) => const LiveLobbyScreen(),
       ),
       GoRoute(
         path: Routes.liveRoom,
+        redirect: (_, _) => Academy.liveClasses ? null : Routes.home,
         builder: (_, _) => const LiveClassroomScreen(),
       ),
       GoRoute(path: Routes.tickets, builder: (_, _) => const TicketsScreen()),
