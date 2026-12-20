@@ -63,7 +63,10 @@ Deno.serve(async (req) => {
   try {
     await checkSendLimit(db, phone);
     await sendWhatsAppCode(phone, otp);
-    await recordSend(db, phone, "login");
+    // Auth waits at most 5 s for this hook: answer first, record in the background.
+    const record = recordSend(db, phone, "login").catch((err) => console.error("record send failed", err));
+    // deno-lint-ignore no-explicit-any
+    (globalThis as any).EdgeRuntime?.waitUntil?.(record);
     return new Response("{}", { headers: { "Content-Type": "application/json" } });
   } catch (e) {
     if (e instanceof LimitError) return hookError(e.status, e.message);
