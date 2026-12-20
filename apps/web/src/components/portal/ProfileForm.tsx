@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useState, useTransition } from "react";
+import { useActionState, useCallback, useEffect, useState, useTransition } from "react";
 import { Spinner, WhatsAppIcon } from "@/components/auth-bits";
 import { OtpInput, ResendTimer } from "@/components/OtpInput";
 import { initials } from "@/lib/courses";
@@ -205,6 +205,12 @@ function WhatsAppVerify() {
   const [busy, start] = useTransition();
   const codeStep = Boolean(state.sent) && !state.done;
   const digits = phone.replace(/\D/g, "");
+
+  // Wake the code sender up while the student types, so "Verify" is quick.
+  useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (base) fetch(`${base}/functions/v1/account-link?forceFunctionRegion=ap-northeast-2`).catch(() => {});
+  }, []);
 
   const send = () =>
     start(async () => {

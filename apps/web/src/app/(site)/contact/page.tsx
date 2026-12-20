@@ -6,7 +6,7 @@ import { ContactForm } from "./ContactForm";
 
 export const metadata = {
   title: "Contact",
-  description: "Contact AB Academy support.",
+  description: "Contact Akhand Bharat Academy support.",
 };
 
 export default async function ContactPage() {

@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n/server";
 
 export const metadata = {
   title: "For Students",
-  description: "How learning works at AB Academy.",
+  description: "How learning works at Akhand Bharat Academy.",
 };
 
 export default async function ForStudentsPage() {

@@ -6,5 +6,5 @@ const whatsapp = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, 
 export const helpIsWhatsApp = whatsapp.length > 0;
 
 export const helpHref = helpIsWhatsApp
-  ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hi AB Academy, I need help choosing a course.")}`
+  ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hi Akhand Bharat Academy, I need help choosing a course.")}`
   : "/contact";

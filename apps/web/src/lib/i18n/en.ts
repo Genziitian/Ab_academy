@@ -3,8 +3,8 @@
 
 export const en = {
   common: {
-    brand: "AB Academy",
-    short: "AB Academy",
+    brand: "Akhand Bharat Academy",
+    short: "Akhand Bharat Academy",
     board: "",
     classN: (n: number | string) => `Class ${n}`,
     subjects: { Physics: "Physics", Chemistry: "Chemistry", Maths: "Maths" } as Record<string, string>,
@@ -61,9 +61,9 @@ export const en = {
     visitTitle: "Visit & support",
     aboutUs: "About us",
     studentLogin: "Student login",
-    rights: (year: number) => `© ${year} AB Academy. All rights reserved.`,
+    rights: (year: number) => `© ${year} Akhand Bharat Academy. All rights reserved.`,
     disclaimer:
-      "AB Academy is a private coaching institute.",
+      "Akhand Bharat Academy is a private coaching institute.",
   },
 
   legalDocs: {
@@ -155,7 +155,7 @@ export const en = {
     appTitle: "Your classroom fits in your pocket.",
     appLead:
       "Sign in with Google, watch recorded classes, join live doubt sessions and read notes — on the same account as the website.",
-    appAlt: "The AB Academy app home screen",
+    appAlt: "The Akhand Bharat Academy app home screen",
 
     aboutEyebrow: "About us",
     aboutTitle: "Built for Class 12 students.",
@@ -257,7 +257,7 @@ export const en = {
     eyebrow: "About us",
     title: "A small academy with one job: help you study Class 12 well.",
     lead:
-      "AB Academy teaches Class 12 students through recorded lectures, live doubt sessions and chapter notes, so every student knows what to study next.",
+      "Akhand Bharat Academy teaches Class 12 students through recorded lectures, live doubt sessions and chapter notes, so every student knows what to study next.",
     p1: "Right now we focus on Class 12 crash courses in Physics, Chemistry and Maths. More classes and subjects will follow under the same academy.",
     quote: "हमारा लक्ष्य है कि हर छात्र को साफ़ पता हो कि आगे क्या पढ़ना है — बिना उलझन के।",
     p2: "Hindi-medium and Hinglish learners get the same simple path: pick your subject, watch the lectures, revise with notes, and ask when you're stuck.",
@@ -341,7 +341,7 @@ export const en = {
     status: { pending: "Pending", completed: "Completed", rejected: "Rejected", cancelled: "Cancelled" } as Record<string, string>,
     cancel: "Cancel",
     inProgress: "You have a request in progress. You can cancel it above until it is completed.",
-    signInNote: "Sign in with the mobile number or Google account you use for AB Academy to send a request.",
+    signInNote: "Sign in with the mobile number or Google account you use for Akhand Bharat Academy to send a request.",
     signIn: "Sign in to request deletion",
     emailUs: (email: string) => `Email ${email}`,
     options: [
@@ -381,7 +381,7 @@ export const en = {
     stepVerify: "Verify number",
     stepProfile: "Your profile",
     googleSignup: "Sign up with Google",
-    newHere: "New to AB Academy?",
+    newHere: "New to Akhand Bharat Academy?",
     haveAccount: "Already have an account?",
     emailLogin: "Log in with email and password",
     pasteHint: "Tip: tap “Copy code” in WhatsApp, then paste it here.",
@@ -444,7 +444,7 @@ export const en = {
     emailOptional: "Email (optional)",
     whatsapp: "WhatsApp number",
     addWhatsapp: "Add WhatsApp number",
-    addWhatsappLead: "We'll send a code on WhatsApp. If this number already has an AB Academy account, it joins this one, so your courses stay together.",
+    addWhatsappLead: "We'll send a code on WhatsApp. If this number already has an Akhand Bharat Academy account, it joins this one, so your courses stay together.",
     sendCode: "Send code on WhatsApp",
     code: "6-digit code",
     verify: "Verify",
@@ -481,7 +481,7 @@ export const en = {
       `Live doubt sessions with ${teacher}`,
       "Premium notes and the most important questions",
       "Subject summary for the last revision",
-      "On the website and the AB Academy app",
+      "On the website and the Akhand Bharat Academy app",
       `Access: ${validity}`,
     ],
     buyingAs: "Buying as",
@@ -592,7 +592,7 @@ export const en = {
     chapterSoon: "The lecture and practice session for this chapter are coming soon.",
 
     enrolledOnly: "This lecture is for students enrolled in the course.",
-    playsInApp: "This video plays in the AB Academy app.",
+    playsInApp: "This video plays in the Akhand Bharat Academy app.",
     uploading: "The video for this lecture is being uploaded. Check back soon.",
     lectureNotes: "Notes for this lecture",
     doubtPre: "Doubt about this lecture?",
@@ -603,7 +603,7 @@ export const en = {
     liveLead: "Doubt sessions with your teacher",
     liveEmptyStarted: "No live class scheduled yet.",
     liveEmptyStarts: (date: string) => `Classes start ${date}.`,
-    liveEmptyBody: "Ajit Sir's live sessions will be listed here with their date and time. Join them from the AB Academy app.",
+    liveEmptyBody: "Ajit Sir's live sessions will be listed here with their date and time. Join them from the Akhand Bharat Academy app.",
 
     notesLead: "Chapter notes",
     notesEmptyTitle: "Notes are coming soon",
@@ -636,7 +636,7 @@ export const en = {
     messagePh: "Tell us what happened.",
     sendTicket: "Send ticket",
     status: { open: "Open", in_progress: "In progress", resolved: "Resolved", closed: "Closed" } as Record<string, string>,
-    supportName: "AB Academy support",
+    supportName: "Akhand Bharat Academy support",
     you: "You",
     replyPh: "Write a reply…",
     send: "Send",

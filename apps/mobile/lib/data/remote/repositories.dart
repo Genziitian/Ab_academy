@@ -87,6 +87,17 @@ abstract final class Repo {
     }
   }
 
+  /// Wakes the code sender up early so the first "Verify" tap is quick.
+  static void warmLinkCode() {
+    Api.client.functions
+        .invoke(
+          'account-link',
+          method: HttpMethod.get,
+          headers: const {'x-region': 'ap-northeast-2'},
+        )
+        .then((_) {}, onError: (_) {});
+  }
+
   /// Sends a WhatsApp code to add [phone] to the signed-in account.
   static Future<void> sendLinkCode(String phone) async {
     await _accountLink({'action': 'send', 'phone': phone});
@@ -110,6 +121,8 @@ abstract final class Repo {
       final response = await Api.client.functions.invoke(
         'account-link',
         body: body,
+        // Run next to the database (Seoul), not near the phone.
+        headers: const {'x-region': 'ap-northeast-2'},
       );
       return Map<String, dynamic>.from((response.data as Map?) ?? const {});
     } on FunctionException catch (e) {

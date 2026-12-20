@@ -12,7 +12,7 @@ import { LoginForm } from "./LoginForm";
 
 export const metadata = {
   title: "Log in",
-  description: "Student sign-in for AB Academy.",
+  description: "Student sign-in for Akhand Bharat Academy.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; mode?: string }> }) {
@@ -50,7 +50,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <PlanRegister start={BATCH_START} exam={EXAM_DATE} now={requestNow()} t={t} locale={locale} compact />
           </div>
         </div>
-        <p className="hidden text-[13px] text-ab-ink-3 lg:block">© {new Date().getFullYear()} AB Academy</p>
+        <p className="hidden text-[13px] text-ab-ink-3 lg:block">© {new Date().getFullYear()} Akhand Bharat Academy</p>
       </div>
 
       <div className="flex flex-col bg-ab-panel px-5 py-10 sm:px-10 lg:py-10">

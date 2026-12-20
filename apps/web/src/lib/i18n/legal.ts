@@ -16,9 +16,9 @@ const email = CONTACT.email;
 const en: Record<LegalKey, LegalDoc> = {
   privacy: {
     title: "Privacy policy",
-    description: "What AB Academy collects, why, who it is shared with, and how to delete it.",
+    description: "What Akhand Bharat Academy collects, why, who it is shared with, and how to delete it.",
     intro:
-      "AB Academy runs the website abacademy.in and the AB Academy app. This policy explains what we collect, why, who we share it with, and the choices you have. We do not sell your data and we do not show ads.",
+      "Akhand Bharat Academy runs the website abacademy.in and the Akhand Bharat Academy app. This policy explains what we collect, why, who we share it with, and the choices you have. We do not sell your data and we do not show ads.",
     sections: [
       {
         heading: "What we collect",
@@ -48,7 +48,7 @@ const en: Record<LegalKey, LegalDoc> = {
       {
         heading: "Who we share it with",
         body: [
-          "Only with the services that run AB Academy, and only what each one needs:",
+          "Only with the services that run Akhand Bharat Academy, and only what each one needs:",
           [
             "Supabase: hosts our database, sign-in and files.",
             "Razorpay: processes payments.",
@@ -85,7 +85,7 @@ const en: Record<LegalKey, LegalDoc> = {
       {
         heading: "Grievances and contact",
         body: [
-          `Write to ${email}, or to AB Academy, ${address}. We reply within 7 days. If we change this policy we will update the date above and tell you in the app for significant changes.`,
+          `Write to ${email}, or to Akhand Bharat Academy, ${address}. We reply within 7 days. If we change this policy we will update the date above and tell you in the app for significant changes.`,
         ],
       },
     ],
@@ -93,9 +93,9 @@ const en: Record<LegalKey, LegalDoc> = {
 
   terms: {
     title: "Terms & conditions",
-    description: "The rules for using AB Academy's website, app and courses.",
+    description: "The rules for using Akhand Bharat Academy's website, app and courses.",
     intro:
-      "These terms apply when you use the AB Academy website or app, or buy a course. By creating an account you agree to them. If you are under 18, a parent or guardian must agree to them for you.",
+      "These terms apply when you use the Akhand Bharat Academy website or app, or buy a course. By creating an account you agree to them. If you are under 18, a parent or guardian must agree to them for you.",
     sections: [
       {
         heading: "Your account",
@@ -155,7 +155,7 @@ const en: Record<LegalKey, LegalDoc> = {
 
   refund: {
     title: "Refund policy",
-    description: "When and how AB Academy refunds a course purchase.",
+    description: "When and how Akhand Bharat Academy refunds a course purchase.",
     intro:
       "We want you to buy a course only when you are sure it suits you, so every course has a free demo. If something still goes wrong, here is how refunds work.",
     sections: [
@@ -193,7 +193,7 @@ const en: Record<LegalKey, LegalDoc> = {
       {
         heading: "Grievances",
         body: [
-          `If you are not satisfied with a refund decision, write to ${email} with “Grievance” in the subject, or to AB Academy, ${address}.`,
+          `If you are not satisfied with a refund decision, write to ${email} with “Grievance” in the subject, or to Akhand Bharat Academy, ${address}.`,
         ],
       },
     ],
@@ -201,9 +201,9 @@ const en: Record<LegalKey, LegalDoc> = {
 
   deletion: {
     title: "Data & account deletion",
-    description: "Ask AB Academy to delete your data or your whole account.",
+    description: "Ask Akhand Bharat Academy to delete your data or your whole account.",
     intro:
-      "You can ask us to delete your personal data, or your whole AB Academy account, at any time — from the app (More → Delete account or data) or on this page. We complete every request within 3 days.",
+      "You can ask us to delete your personal data, or your whole Akhand Bharat Academy account, at any time — from the app (More → Delete account or data) or on this page. We complete every request within 3 days.",
     sections: [
       {
         heading: "What “Delete my data” removes",
@@ -241,9 +241,9 @@ const en: Record<LegalKey, LegalDoc> = {
 const hi: Record<LegalKey, LegalDoc> = {
   privacy: {
     title: "गोपनीयता नीति",
-    description: "AB अकादमी क्या जानकारी लेती है, क्यों, किसके साथ साझा करती है और उसे कैसे हटाएँ।",
+    description: "अखंड भारत अकादमी क्या जानकारी लेती है, क्यों, किसके साथ साझा करती है और उसे कैसे हटाएँ।",
     intro:
-      "AB अकादमी वेबसाइट abacademy.in और AB अकादमी ऐप चलाती है। यह नीति बताती है कि हम क्या जानकारी लेते हैं, क्यों लेते हैं, किसके साथ साझा करते हैं और आपके पास क्या विकल्प हैं। हम आपका डेटा बेचते नहीं हैं और विज्ञापन नहीं दिखाते।",
+      "अखंड भारत अकादमी वेबसाइट abacademy.in और अखंड भारत अकादमी ऐप चलाती है। यह नीति बताती है कि हम क्या जानकारी लेते हैं, क्यों लेते हैं, किसके साथ साझा करते हैं और आपके पास क्या विकल्प हैं। हम आपका डेटा बेचते नहीं हैं और विज्ञापन नहीं दिखाते।",
     sections: [
       {
         heading: "हम क्या जानकारी लेते हैं",
@@ -273,7 +273,7 @@ const hi: Record<LegalKey, LegalDoc> = {
       {
         heading: "हम किसके साथ साझा करते हैं",
         body: [
-          "सिर्फ़ उन सेवाओं के साथ जिनसे AB अकादमी चलती है, और हर सेवा को सिर्फ़ उतना जितना ज़रूरी हो:",
+          "सिर्फ़ उन सेवाओं के साथ जिनसे अखंड भारत अकादमी चलती है, और हर सेवा को सिर्फ़ उतना जितना ज़रूरी हो:",
           [
             "Supabase: हमारा डेटाबेस, साइन इन और फ़ाइलें रखता है।",
             "Razorpay: पेमेंट प्रोसेस करता है।",
@@ -310,7 +310,7 @@ const hi: Record<LegalKey, LegalDoc> = {
       {
         heading: "शिकायत और संपर्क",
         body: [
-          `${email} पर लिखें, या AB अकादमी, ${address} पर पत्र भेजें। हम 7 दिन में जवाब देते हैं। नीति बदलने पर हम ऊपर की तारीख़ बदलेंगे, और बड़े बदलाव की सूचना ऐप में देंगे।`,
+          `${email} पर लिखें, या अखंड भारत अकादमी, ${address} पर पत्र भेजें। हम 7 दिन में जवाब देते हैं। नीति बदलने पर हम ऊपर की तारीख़ बदलेंगे, और बड़े बदलाव की सूचना ऐप में देंगे।`,
         ],
       },
     ],
@@ -318,9 +318,9 @@ const hi: Record<LegalKey, LegalDoc> = {
 
   terms: {
     title: "नियम और शर्तें",
-    description: "AB अकादमी की वेबसाइट, ऐप और कोर्स इस्तेमाल करने के नियम।",
+    description: "अखंड भारत अकादमी की वेबसाइट, ऐप और कोर्स इस्तेमाल करने के नियम।",
     intro:
-      "ये शर्तें तब लागू होती हैं जब आप AB अकादमी की वेबसाइट या ऐप इस्तेमाल करते हैं, या कोई कोर्स ख़रीदते हैं। अकाउंट बनाकर आप इनसे सहमत होते हैं। अगर आपकी उम्र 18 वर्ष से कम है, तो आपके माता-पिता या अभिभावक को आपकी ओर से सहमति देनी होगी।",
+      "ये शर्तें तब लागू होती हैं जब आप अखंड भारत अकादमी की वेबसाइट या ऐप इस्तेमाल करते हैं, या कोई कोर्स ख़रीदते हैं। अकाउंट बनाकर आप इनसे सहमत होते हैं। अगर आपकी उम्र 18 वर्ष से कम है, तो आपके माता-पिता या अभिभावक को आपकी ओर से सहमति देनी होगी।",
     sections: [
       {
         heading: "आपका अकाउंट",
@@ -380,7 +380,7 @@ const hi: Record<LegalKey, LegalDoc> = {
 
   refund: {
     title: "रिफ़ंड नीति",
-    description: "AB अकादमी कब और कैसे कोर्स का पैसा लौटाती है।",
+    description: "अखंड भारत अकादमी कब और कैसे कोर्स का पैसा लौटाती है।",
     intro:
       "हम चाहते हैं कि आप कोर्स तभी ख़रीदें जब आपको यक़ीन हो कि यह आपके लिए सही है, इसलिए हर कोर्स का मुफ़्त डेमो है। फिर भी कुछ गड़बड़ हो, तो रिफ़ंड ऐसे होता है।",
     sections: [
@@ -418,7 +418,7 @@ const hi: Record<LegalKey, LegalDoc> = {
       {
         heading: "शिकायत",
         body: [
-          `अगर आप रिफ़ंड के फ़ैसले से संतुष्ट नहीं हैं, तो विषय में “Grievance” लिखकर ${email} पर लिखें, या AB अकादमी, ${address} पर पत्र भेजें।`,
+          `अगर आप रिफ़ंड के फ़ैसले से संतुष्ट नहीं हैं, तो विषय में “Grievance” लिखकर ${email} पर लिखें, या अखंड भारत अकादमी, ${address} पर पत्र भेजें।`,
         ],
       },
     ],
@@ -426,9 +426,9 @@ const hi: Record<LegalKey, LegalDoc> = {
 
   deletion: {
     title: "डेटा और अकाउंट हटाना",
-    description: "AB अकादमी से अपना डेटा या पूरा अकाउंट हटवाएँ।",
+    description: "अखंड भारत अकादमी से अपना डेटा या पूरा अकाउंट हटवाएँ।",
     intro:
-      "आप कभी भी अपना निजी डेटा, या अपना पूरा AB अकादमी अकाउंट, हटाने के लिए कह सकते हैं — ऐप से (और → अकाउंट या डेटा हटाएँ) या इसी पेज से। हम हर अनुरोध 3 दिन में पूरा करते हैं।",
+      "आप कभी भी अपना निजी डेटा, या अपना पूरा अखंड भारत अकादमी अकाउंट, हटाने के लिए कह सकते हैं — ऐप से (और → अकाउंट या डेटा हटाएँ) या इसी पेज से। हम हर अनुरोध 3 दिन में पूरा करते हैं।",
     sections: [
       {
         heading: "“मेरा डेटा हटाएँ” से क्या हटता है",

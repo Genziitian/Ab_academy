@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n/server";
 import { getStudent, isPortalDemo } from "@/lib/portal/student";
 
 export const metadata: Metadata = {
-  title: { default: "My learning", template: "%s · AB Academy" },
+  title: { default: "My learning", template: "%s · Akhand Bharat Academy" },
   robots: { index: false, follow: false },
 };
 

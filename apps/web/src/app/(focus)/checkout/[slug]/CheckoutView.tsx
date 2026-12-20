@@ -124,7 +124,7 @@ export function CheckoutView({ enrolled, initialLanguage, student, course }: Pro
           order_id: order.order_id,
           amount: amountPaise,
           currency: order.currency ?? "INR",
-          name: "AB Academy",
+          name: "Akhand Bharat Academy",
           description: course.title,
           image: `${window.location.origin}/images/logo.png`,
           prefill: order.prefill ?? {},

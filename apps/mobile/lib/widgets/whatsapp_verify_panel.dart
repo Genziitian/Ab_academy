@@ -46,6 +46,7 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
   void initState() {
     super.initState();
     _phone.addListener(() => setState(() {}));
+    Repo.warmLinkCode();
   }
 
   @override

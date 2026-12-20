@@ -24,7 +24,7 @@ const json = (body: unknown, status = 200) =>
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-region",
     },
   });
 
@@ -43,34 +43,49 @@ function sixDigits() {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return json({});
+  // GET is a warm-up ping: the screen calls it when the number box shows, so
+  // the real send doesn't pay for a cold start.
+  if (req.method === "GET") return json({ ok: true, warm: true });
   if (req.method !== "POST") return json({ ok: false, error: "POST only." }, 405);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  const { data: who } = await db.auth.getUser(token);
-  const me = who.user;
-  if (!me) return json({ ok: false, error: "Please sign in again." }, 401);
-
   const body = await req.json().catch(() => ({}));
   const phone = normalizeIndianMobile(body.phone);
-  if (!phone) return json({ ok: false, error: "Enter a valid 10-digit mobile number." }, 400);
+  const sending = body.action === "send" && phone;
 
   try {
+    // Check who is asking and the send limit at the same time.
+    const [{ data: who }, limit] = await Promise.all([
+      db.auth.getUser(token),
+      sending ? checkSendLimit(db, phone).then(() => null, (e) => e) : Promise.resolve(null),
+    ]);
+    const me = who.user;
+    if (!me) return json({ ok: false, error: "Please sign in again." }, 401);
+    if (!phone) return json({ ok: false, error: "Enter a valid 10-digit mobile number." }, 400);
+
     if (body.action === "send") {
       if ((me.phone ?? "") === phone) return json({ ok: true, already: true });
-      await checkSendLimit(db, phone);
+      if (limit) throw limit;
       const code = sixDigits();
-      await db.from("link_codes").upsert({
-        user_id: me.id,
-        phone,
-        code_hash: await sha256Hex(`${me.id}:${phone}:${code}`),
-        attempts: 0,
-        expires_at: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(),
-      });
-      await sendWhatsAppCode(phone, code);
-      await recordSend(db, phone, "link");
+      // Save the code and send it at the same time.
+      const [saved] = await Promise.all([
+        db.from("link_codes").upsert({
+          user_id: me.id,
+          phone,
+          code_hash: await sha256Hex(`${me.id}:${phone}:${code}`),
+          attempts: 0,
+          expires_at: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(),
+        }),
+        sendWhatsAppCode(phone, code),
+      ]);
+      if (saved.error) throw saved.error;
+      // Answer now; record the send in the background.
+      const record = recordSend(db, phone, "link").catch((err) => console.error("record send failed", err));
+      // deno-lint-ignore no-explicit-any
+      (globalThis as any).EdgeRuntime?.waitUntil?.(record);
       return json({ ok: true });
     }
 

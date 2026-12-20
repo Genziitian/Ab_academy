@@ -85,7 +85,7 @@ export default async function DataDeletionPage() {
               <Link href="/login?next=/data-deletion" className={btn.primary}>
                 {d.signIn}
               </Link>
-              <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent("Delete my AB Academy account")}`} className={btn.secondary}>
+              <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent("Delete my Akhand Bharat Academy account")}`} className={btn.secondary}>
                 {d.emailUs(CONTACT.email)}
               </a>
             </div>

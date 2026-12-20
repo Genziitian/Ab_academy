@@ -103,7 +103,7 @@ export const courseFaqs = [
   },
   {
     q: "Which classes and subjects do you teach?",
-    a: "We are launching with Class 12 Physics, Chemistry and Maths. More courses will be added under AB Academy soon.",
+    a: "We are launching with Class 12 Physics, Chemistry and Maths. More courses will be added under Akhand Bharat Academy soon.",
   },
   {
     q: "How do refunds work?",

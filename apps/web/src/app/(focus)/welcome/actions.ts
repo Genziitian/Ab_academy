@@ -1,5 +1,6 @@
 "use server";
 
+import { FunctionRegion } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
@@ -47,7 +48,11 @@ async function accountLink(body: Record<string, string>): Promise<{ ok: boolean;
   const w = (await getT()).t.welcome;
   const supabase = await createServerClient();
   if (!supabase) return { ok: false, error: w.generic };
-  const { data, error } = await supabase.functions.invoke("account-link", { body });
+  const { data, error } = await supabase.functions.invoke("account-link", {
+    body,
+    // Run next to the database (Seoul), not near the caller.
+    region: FunctionRegion.ApNortheast2,
+  });
   if (error) {
     // FunctionsHttpError carries the response; read our { error } message.
     let message = w.generic;

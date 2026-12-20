@@ -41,8 +41,8 @@ const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"], w
 
 export const metadata: Metadata = {
   title: {
-    default: "AB Academy | Class 12 Crash Courses",
-    template: "%s | AB Academy",
+    default: "Akhand Bharat Academy | Class 12 Crash Courses",
+    template: "%s | Akhand Bharat Academy",
   },
   description:
     "Class 12 crash courses — recorded classes, live doubt sessions with Ajit Sir, premium notes, the most important questions and a subject summary in Hindi & Hinglish.",
