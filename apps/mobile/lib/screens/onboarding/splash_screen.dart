@@ -85,7 +85,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     _timer?.cancel();
     if (AuthRepo.enabled && AuthRepo.isSignedIn) {
       await ref.read(sessionProvider.notifier).signIn();
-      if (mounted) context.go(Routes.home);
+      if (!mounted) return;
+      final needsProfile = ref.read(sessionProvider)?.needsProfile ?? false;
+      context.go(needsProfile ? Routes.profileSetup : Routes.home);
       return;
     }
     if (mounted) context.go(Routes.login);

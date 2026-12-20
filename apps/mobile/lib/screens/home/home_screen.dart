@@ -427,14 +427,64 @@ class _HomeCourses extends ConsumerWidget {
       );
     }
     final mineIds = {for (final c in mine) c.id};
-    final courses = [...mine, ...catalog.where((c) => !mineIds.contains(c.id))];
+    final student = ref.watch(sessionProvider);
+    final split = splitForStudent(
+      catalog.where((c) => !mineIds.contains(c.id)).toList(),
+      student?.categoryIds ?? const [],
+    );
+    final hasCategories = (student?.categoryIds ?? const []).isNotEmpty;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final c in courses) ...[
-          HomeCourseCard(course: c, enrolled: mineIds.contains(c.id)),
+        for (final c in mine) ...[
+          HomeCourseCard(course: c, enrolled: true),
           const SizedBox(height: 16),
         ],
+        if (hasCategories && split.recommended.isNotEmpty) ...[
+          _CourseGroupTitle(tx.recommendedForYou),
+        ],
+        for (final c in split.recommended) ...[
+          HomeCourseCard(course: c, enrolled: false),
+          const SizedBox(height: 16),
+        ],
+        if (hasCategories && split.recommended.isEmpty && mine.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.warningTint,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                tx.coursesComingSoonForClass,
+                style: AppText.tabular(14, FontWeight.w500,
+                    color: AppColors.warningText),
+              ),
+            ),
+          ),
+        if (split.others.isNotEmpty) ...[
+          _CourseGroupTitle(tx.otherCourses),
+          for (final c in split.others) ...[
+            HomeCourseCard(course: c, enrolled: false),
+            const SizedBox(height: 16),
+          ],
+        ],
       ],
+    );
+  }
+}
+
+class _CourseGroupTitle extends StatelessWidget {
+  const _CourseGroupTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
+      child: Text(text, style: AppText.tabular(15, FontWeight.w600)),
     );
   }
 }

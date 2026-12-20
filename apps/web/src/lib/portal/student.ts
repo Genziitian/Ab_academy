@@ -16,9 +16,15 @@ export type Student = {
   stream: string | null;
   /** "Class 12", used under the name in the top bar. */
   summary: string;
+  /** The student's class and "also preparing for" categories. */
+  categoryIds: string[];
+  /** True until a name and a class are saved: the portal sends them to /welcome. */
+  needsProfile: boolean;
 };
 
 const DEMO: Omit<Student, "summary" | "initials" | "firstName"> = {
+  categoryIds: [],
+  needsProfile: false,
   id: "demo",
   name: "Rahul Kumar",
   phone: "+91 98765 43210",
@@ -54,20 +60,26 @@ export const getStudent = cache(async (): Promise<Student> => {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/dashboard");
 
-  const [{ data: profile }, { data: details }] = await Promise.all([
-    supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle(),
+  const [{ data: profile }, { data: details }, { data: cats }] = await Promise.all([
+    supabase.from("profiles").select("full_name, phone, email").eq("id", user.id).maybeSingle(),
     supabase
       .from("student_profiles")
       .select("class_level, board, medium, stream")
       .eq("user_id", user.id)
       .maybeSingle(),
+    supabase.from("student_categories").select("category_id, categories ( kind )").eq("user_id", user.id),
   ]);
+  const catRows = (cats ?? []) as unknown as { category_id: string; categories: { kind: string } | null }[];
+  const hasClass = catRows.some((r) => r.categories?.kind === "class");
+  const savedName = profile?.full_name?.trim() ?? "";
 
   return finish({
     id: user.id,
-    name: profile?.full_name || user.fullName || user.email || "Student",
-    phone: profile?.phone ?? user.phone,
-    email: user.email,
+    categoryIds: catRows.map((r) => r.category_id),
+    needsProfile: !savedName || !hasClass,
+    name: savedName || user.fullName || user.email || "Student",
+    phone: profile?.phone ?? (user.phone ? `+${user.phone.replace(/^\+/, "")}` : null),
+    email: user.email ?? profile?.email ?? null,
     classLevel: details?.class_level ?? null,
     board: details?.board ?? "",
     medium: details?.medium ?? null,

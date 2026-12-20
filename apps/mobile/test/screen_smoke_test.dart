@@ -13,6 +13,7 @@ const _routes = <(String, String)>[
   (Routes.otp, '03 OTP'),
   (Routes.setupClass, '04 Setup class'),
   (Routes.setupStream, '05 Setup stream'),
+  (Routes.profileSetup, '05b Complete profile'),
   (Routes.home, '06 Home'),
   (Routes.courses, '07 My courses'),
   (Routes.curriculum, '08 Curriculum'),

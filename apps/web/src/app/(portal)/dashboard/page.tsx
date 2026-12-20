@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { CourseCard } from "@/components/CourseCard";
 import { CourseCards, NoCourses } from "@/components/portal/CourseCards";
+import { listCourses } from "@/lib/catalog";
+import { getCourseCategoryMap, splitForStudent } from "@/lib/portal/categories";
 import { PortalTopbar } from "@/components/portal/PortalTopbar";
 import { PlanRegister, daysUntil } from "@/components/plan/PlanRegister";
 import { Arrow, Pill, Tray, btn } from "@/components/ui";
@@ -24,7 +27,21 @@ function TileLink({ href, children }: { href: string; children: React.ReactNode 
 }
 
 export default async function DashboardPage() {
-  const [{ t, locale }, student, courses, classes] = await Promise.all([getT(), getStudent(), getMyCourses(), getUpcomingClasses(6)]);
+  const [{ t, locale }, student, courses, classes, catalog, courseCats] = await Promise.all([
+    getT(),
+    getStudent(),
+    getMyCourses(),
+    getUpcomingClasses(6),
+    listCourses(),
+    getCourseCategoryMap(),
+  ]);
+  // Courses for the student's class and tracks that they don't have yet.
+  const owned = new Set(courses.map((c) => c.slug));
+  const forYou = splitForStudent(
+    catalog.filter((c) => !owned.has(c.slug)),
+    student.categoryIds,
+    courseCats,
+  );
   const p = t.portal;
   const now = requestNow();
   const hour = istHour(now);
@@ -181,8 +198,34 @@ export default async function DashboardPage() {
             <h2 className="ab-title text-xl">{p.coursesTitle}</h2>
             {courses.length ? <TileLink href="/my-courses">{t.common.seeAll}</TileLink> : null}
           </div>
-          {courses.length ? <CourseCards courses={courses.slice(0, 3)} t={t} locale={locale} /> : <NoCourses t={t} />}
+          {courses.length ? <CourseCards courses={courses.slice(0, 3)} t={t} locale={locale} /> : forYou.recommended.length ? null : <NoCourses t={t} />}
         </section>
+
+        {/* Recommended for the student's class */}
+        {student.categoryIds.length ? (
+          <section>
+            <div className="mb-4 flex items-end justify-between gap-4">
+              <h2 className="ab-title text-xl">{t.welcome.recommended}</h2>
+              <TileLink href="/courses">{t.common.seeAll}</TileLink>
+            </div>
+            {forYou.recommended.length ? (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {forYou.recommended.slice(0, 3).map((c) => (
+                  <CourseCard key={c.slug} course={c} t={t} locale={locale} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-ab-rule-strong px-6 py-8 text-center">
+                <p className="mx-auto max-w-[460px] text-[15px] text-ab-ink-2">{t.welcome.comingSoon}</p>
+                {forYou.others.find((c) => c.price === 0) ? (
+                  <Link href={`/course/${forYou.others.find((c) => c.price === 0)!.slug}`} className={`${btn.primary} mt-5`}>
+                    {t.portal.explore}
+                  </Link>
+                ) : null}
+              </div>
+            )}
+          </section>
+        ) : null}
 
         {/* Help */}
         <Link

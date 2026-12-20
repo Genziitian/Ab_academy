@@ -4,13 +4,16 @@ import { LEGAL_DOCS } from "@/lib/legal-docs";
 import { PortalTopbar } from "@/components/portal/PortalTopbar";
 import { Arrow, Initials, btn, field, label } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
+import { ProfileForm } from "@/components/portal/ProfileForm";
+import { getActiveCategories } from "@/lib/portal/categories";
 import { getStudent } from "@/lib/portal/student";
+import { getSessionUser } from "@/lib/supabase/server";
 import { saveProfileAction } from "./actions";
 
 export const metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
-  const [student, { t }] = await Promise.all([getStudent(), getT()]);
+  const [student, { t }, categories, user] = await Promise.all([getStudent(), getT(), getActiveCategories(), getSessionUser()]);
   const p = t.portal;
   const summary = [student.classLevel ? t.common.classN(student.classLevel) : null, t.common.board].filter(Boolean).join(" · ");
   const links = [
@@ -23,7 +26,7 @@ export default async function ProfilePage() {
       <PortalTopbar title={p.profile} lead={student.email ?? student.phone ?? p.profileLead} />
       <div className="grid max-w-[1040px] gap-5 px-4 pb-16 pt-5 sm:px-8 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-5">
-          <form action={saveProfileAction} className="rounded-2xl border border-ab-rule p-6">
+          <div className="rounded-2xl border border-ab-rule p-6">
             <div className="flex items-center gap-4">
               <Initials text={student.initials} size={56} />
               <div>
@@ -31,34 +34,30 @@ export default async function ProfilePage() {
                 <p className="text-sm text-ab-ink-3">{summary}</p>
               </div>
             </div>
-            <div className="mt-6 flex flex-col gap-4 border-t border-ab-rule pt-6">
-              <label className={label}>
-                {p.fullName}
-                <input name="name" defaultValue={student.name} className={field} />
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className={label}>
-                  {p.classLabel}
-                  <select name="classLevel" defaultValue={String(student.classLevel ?? 12)} className={field}>
-                    {[12, 11, 10, 9].map((c) => (
-                      <option key={c} value={c}>
-                        {t.common.classN(c)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className={label}>
-                  {p.studyLanguage}
-                  <select name="medium" defaultValue={student.medium ?? "Hindi"} className={field}>
-                    <option value="Hindi">{t.common.hindi}</option>
-                    <option value="Hinglish">{t.common.hinglish}</option>
-                  </select>
-                </label>
-              </div>
-              <button type="submit" className={`${btn.primary} w-fit`}>
-                {p.save}
-              </button>
+            <div className="mt-6 border-t border-ab-rule pt-6">
+              <ProfileForm
+                mode="edit"
+                categories={categories}
+                name={student.name}
+                signInEmail={user?.email || null}
+                email={student.email}
+                phone={student.phone}
+                categoryIds={student.categoryIds}
+              />
             </div>
+          </div>
+
+          <form action={saveProfileAction} className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-ab-rule p-6">
+            <label className={label}>
+              {p.studyLanguage}
+              <select name="medium" defaultValue={student.medium ?? "Hindi"} className={field}>
+                <option value="Hindi">{t.common.hindi}</option>
+                <option value="Hinglish">{t.common.hinglish}</option>
+              </select>
+            </label>
+            <button type="submit" className={btn.secondary}>
+              {p.save}
+            </button>
           </form>
 
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ab-rule p-6">

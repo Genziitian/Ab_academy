@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../config/env.dart';
 import 'supabase_client.dart';
+import '../../l10n/strings.dart';
 
 /// Phone-OTP and Google sign-in against Supabase Auth.
 ///
@@ -39,9 +40,9 @@ abstract final class AuthRepo {
       await Api.auth.signInWithOtp(phone: normalisePhone(phone));
       return (ok: true, error: null);
     } on AuthException catch (e) {
-      return (ok: false, error: e.message);
-    } catch (e) {
-      return (ok: false, error: e.toString());
+      return (ok: false, error: _otpMessage(e));
+    } catch (_) {
+      return (ok: false, error: tx.otpSendFailed);
     }
   }
 
@@ -59,10 +60,29 @@ abstract final class AuthRepo {
       );
       return (ok: true, error: null);
     } on AuthException catch (e) {
-      return (ok: false, error: e.message);
-    } catch (e) {
-      return (ok: false, error: e.toString());
+      return (ok: false, error: _otpMessage(e));
+    } catch (_) {
+      return (ok: false, error: tx.otpWrong);
     }
+  }
+
+  /// Plain words for the errors students can actually hit. The WhatsApp hook's
+  /// own messages (wait a minute, too many codes, not on WhatsApp) pass through.
+  static String _otpMessage(AuthException e) {
+    switch (e.code) {
+      case 'otp_expired':
+      case 'invalid_otp':
+        return tx.otpWrongOrExpired;
+      case 'over_sms_send_rate_limit':
+      case 'over_request_rate_limit':
+        return tx.otpWaitMinute;
+      case 'phone_provider_disabled':
+      case 'sms_send_failed':
+        return e.message.isNotEmpty && e.code == 'sms_send_failed'
+            ? e.message
+            : tx.whatsappNotReady;
+    }
+    return e.message.isNotEmpty ? e.message : tx.otpSendFailed;
   }
 
   static bool _googleReady = false;

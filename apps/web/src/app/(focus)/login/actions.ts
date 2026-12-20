@@ -8,7 +8,23 @@ const safeNext = (value: FormDataEntryValue | null, fallback: string) => safePat
 import { siteOrigin } from "@/lib/site-origin";
 import { createServerClient } from "@/lib/supabase/server";
 
-export type LoginState = { error?: string; sent?: boolean; phone?: string };
+export type LoginState = { error?: string; sent?: boolean; phone?: string; sentAt?: number };
+
+/** Plain words for the auth errors students can hit; the WhatsApp hook's own
+ *  messages (wait a minute, too many codes, not on WhatsApp) pass through. */
+function otpError(error: { code?: string; message: string }, e: Awaited<ReturnType<typeof errs>>) {
+  switch (error.code) {
+    case "otp_expired":
+    case "invalid_otp":
+      return e.expired;
+    case "over_sms_send_rate_limit":
+    case "over_request_rate_limit":
+      return e.wait;
+    case "phone_provider_disabled":
+      return e.notReady;
+  }
+  return error.message || e.generic;
+}
 
 /** Error messages in the visitor's language. */
 async function errs() {
@@ -64,9 +80,9 @@ export async function sendPhoneOtp(
   if (!supabase) return { error: e.config };
 
   const { error } = await supabase.auth.signInWithOtp({ phone });
-  if (error) return { error: error.message };
+  if (error) return { error: otpError(error, e), sent: formData.get("resend") === "1" ? true : undefined, phone };
 
-  return { sent: true, phone };
+  return { sent: true, phone, sentAt: Date.now() };
 }
 
 /** Student sign-in: phone OTP. Step 2 — check the code and start a session. */
@@ -85,7 +101,7 @@ export async function verifyPhoneOtp(
   if (!supabase) return { error: e.config };
 
   const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
-  if (error) return { sent: true, phone, error: error.message };
+  if (error) return { sent: true, phone, error: otpError(error, e) };
 
   redirect(next);
 }

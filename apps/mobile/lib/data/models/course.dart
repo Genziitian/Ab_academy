@@ -116,6 +116,7 @@ class Course {
     this.thumbnailHue = 214,
     this.thumbnailUrl,
     this.planDay,
+    this.categoryIds = const [],
   });
 
   final String id;
@@ -169,6 +170,10 @@ class Course {
   /// Day of the 35-day plan the student is on, for enrolled crash courses.
   final int? planDay;
 
+  /// Admin categories this course is tagged with (classes and tracks), used
+  /// to recommend courses for the student's class.
+  final List<String> categoryIds;
+
   int get discountPercent =>
       originalPriceInr <= priceInr || originalPriceInr == 0
       ? 0
@@ -183,4 +188,22 @@ class Course {
   /// "12 / 28 chapters"
   String get chaptersShortLabel =>
       tx.chaptersProgress(chaptersCompleted, chaptersTotal);
+}
+
+/// Splits [courses] into those tagged with one of the student's categories
+/// and the rest (free ones first). A student with no categories yet gets
+/// everything as recommended.
+({List<Course> recommended, List<Course> others}) splitForStudent(
+  List<Course> courses,
+  List<String> studentCategoryIds,
+) {
+  if (studentCategoryIds.isEmpty) return (recommended: courses, others: const []);
+  final mine = studentCategoryIds.toSet();
+  final recommended = <Course>[];
+  final others = <Course>[];
+  for (final c in courses) {
+    (c.categoryIds.any(mine.contains) ? recommended : others).add(c);
+  }
+  others.sort((a, b) => a.priceInr.compareTo(b.priceInr));
+  return (recommended: recommended, others: others);
 }

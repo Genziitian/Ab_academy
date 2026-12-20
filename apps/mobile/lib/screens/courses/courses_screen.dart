@@ -247,15 +247,35 @@ class _StoreView extends ConsumerWidget {
                   ),
                 ];
               }
+              final studentCats =
+                  ref.watch(sessionProvider)?.categoryIds ?? const <String>[];
+              final split = splitForStudent(shown, studentCats);
+              Widget card(Course course) => Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                child: _StoreCard(
+                  course: course,
+                  enrolled: enrolledIds.contains(course.id),
+                ),
+              );
+              Widget title(String text) => Padding(
+                padding: const EdgeInsets.fromLTRB(22, 4, 20, 10),
+                child: Text(text, style: AppText.tabular(15, FontWeight.w600)),
+              );
+              final grouped = studentCats.isNotEmpty && q.isEmpty;
               return [
-                for (final course in shown)
+                if (grouped && split.recommended.isNotEmpty)
+                  title(tx.recommendedForYou),
+                if (grouped && split.recommended.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                    child: _StoreCard(
-                      course: course,
-                      enrolled: enrolledIds.contains(course.id),
+                    child: Text(
+                      tx.coursesComingSoonForClass,
+                      style: AppText.meta,
                     ),
                   ),
+                for (final course in split.recommended) card(course),
+                if (grouped && split.others.isNotEmpty) title(tx.otherCourses),
+                for (final course in split.others) card(course),
               ];
             },
           ),

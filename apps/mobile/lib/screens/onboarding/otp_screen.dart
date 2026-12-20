@@ -15,8 +15,9 @@ import '../../theme/app_theme.dart';
 import '../../widgets/buttons.dart';
 import '../../l10n/strings.dart';
 
-/// 03 · Verify OTP. The six boxes mirror a hidden text field, so the system
-/// keyboard and SMS one-time-code autofill both work.
+/// 03 · "Check your WhatsApp": the 6-digit code. The six boxes mirror a
+/// hidden text field, so the keyboard, autofill and paste all work. A new
+/// code can be asked for after a minute; the server allows 3 codes an hour.
 class OtpScreen extends ConsumerStatefulWidget {
   const OtpScreen({super.key});
 
@@ -25,7 +26,7 @@ class OtpScreen extends ConsumerStatefulWidget {
 }
 
 class _OtpScreenState extends ConsumerState<OtpScreen> {
-  static const _resendSeconds = 24;
+  static const _resendSeconds = 60;
 
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
@@ -65,6 +66,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     _startCountdown();
     final result = await AuthRepo.sendOtp(phone);
     if (!mounted) return;
+    if (!result.ok) {
+      _timer?.cancel();
+      setState(() => _secondsLeft = 0);
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -100,7 +105,25 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
     await ref.read(sessionProvider.notifier).signIn();
     if (!mounted) return;
-    context.push(Routes.setupClass);
+    final needsProfile = ref.read(sessionProvider)?.needsProfile ?? false;
+    context.go(needsProfile ? Routes.profileSetup : Routes.home);
+  }
+
+  /// Fills the boxes from the clipboard (the WhatsApp "Copy code" button).
+  Future<void> _paste(String phone) async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final digits = (data?.text ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 6 || !mounted) return;
+    final code = digits.substring(0, 6);
+    _controller.text = code;
+    _onCode(phone, code);
+  }
+
+  /// Keeps the boxes in step and verifies as soon as all six digits are in.
+  void _onCode(String phone, String value) {
+    ref.read(onboardingProvider.notifier).setOtp(value);
+    final digits = value.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 6) _verify(phone, digits);
   }
 
   String get _countdownLabel {
@@ -142,7 +165,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       child: GestureDetector(
                         onTap: () => context.pop(),
                         child: Text(
-                          tx.edit,
+                          tx.changeNumber,
                           style: AppText.tabular(
                             15,
                             FontWeight.w600,
@@ -175,9 +198,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                             FilteringTextInputFormatter.digitsOnly,
                             LengthLimitingTextInputFormatter(6),
                           ],
-                          onChanged: ref
-                              .read(onboardingProvider.notifier)
-                              .setOtp,
+                          onChanged: (v) => _onCode(onboarding.phone, v),
                           showCursor: false,
                         ),
                       ),
@@ -195,7 +216,20 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _verifying ? null : () => _paste(onboarding.phone),
+                  icon: const Icon(LucideIcons.clipboard, size: 16),
+                  label: Text(tx.pasteCode),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor: AppColors.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               if (_secondsLeft > 0)
                 Text.rich(
                   TextSpan(
@@ -237,6 +271,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     ),
                   ),
                 ),
+              const SizedBox(height: 6),
+              Text(tx.otpResendLimit, style: AppText.metaSm),
               const Spacer(),
               Padding(
                 padding: const EdgeInsets.only(bottom: 28),

@@ -32,6 +32,7 @@ const GROUPS: { title: string; items: Item[]; superOnly?: boolean }[] = [
     title: "Teaching",
     items: [
       { href: "/admin/courses", label: "Courses", Icon: IconBook },
+      { href: "/admin/categories", label: "Categories", Icon: IconGrid },
       { href: "/admin/notes", label: "Free notes", Icon: IconNotes },
       { href: "/admin/schedule", label: "Live classes", Icon: IconVideo },
       { href: "/admin/doubts", label: "Doubts", Icon: IconChat },

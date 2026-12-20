@@ -21,3 +21,6 @@ supabase/.temp/
 
 # Demo account passwords — local only.
 supabase/demo_accounts.sql
+
+# WhatsApp Cloud API token (Meta) — never commit
+.env.whatsapp

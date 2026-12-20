@@ -48,3 +48,11 @@ verify_jwt = false
 
 [functions.play-billing]
 verify_jwt = false
+
+# Auth "Send SMS" hook: signed by Supabase, not a user JWT.
+[functions.whatsapp-otp]
+verify_jwt = false
+
+# Checks the caller's token itself (new JWT signing keys).
+[functions.account-link]
+verify_jwt = false

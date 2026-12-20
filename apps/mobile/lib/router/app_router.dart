@@ -18,6 +18,7 @@ import '../screens/live/live_lobby_screen.dart';
 import '../screens/notifications/notifications_screen.dart';
 import '../screens/onboarding/login_screen.dart';
 import '../screens/onboarding/otp_screen.dart';
+import '../screens/onboarding/profile_setup_screen.dart';
 import '../screens/onboarding/setup_class_screen.dart';
 import '../screens/onboarding/setup_stream_screen.dart';
 import '../screens/onboarding/splash_screen.dart';
@@ -35,6 +36,10 @@ abstract final class Routes {
   static const otp = '/otp';
   static const setupClass = '/setup/class';
   static const setupStream = '/setup/stream';
+
+  /// "Complete your profile" after the first sign-in, and its edit mode.
+  static const profileSetup = '/setup/profile';
+  static const profileEdit = '/setup/profile?edit=1';
 
   /// The same two screens opened from Profile to change class and stream.
   static const setupClassEdit = '/setup/class?edit=1';
@@ -88,6 +93,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.otp, builder: (_, _) => const OtpScreen()),
+      GoRoute(
+        path: Routes.profileSetup,
+        builder: (_, state) => ProfileSetupScreen(
+          editing: state.uri.queryParameters['edit'] == '1',
+        ),
+      ),
       GoRoute(
         path: Routes.setupClass,
         builder: (_, state) =>

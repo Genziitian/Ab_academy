@@ -1613,3 +1613,39 @@ export async function publicUrl(bucket: "course-thumbnails", path: string): Prom
   const supabase = await db();
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
+
+// ------------------------------------------------------------ categories
+
+export type CategoryOption = { id: string; name: string; kind: "class" | "track" };
+
+/** Every category (shown or hidden) for the course form, and the ones a
+ *  course is tagged with. */
+export async function getCourseCategoryOptions(courseId?: string): Promise<{ options: CategoryOption[]; selected: string[] }> {
+  if (isDemoMode()) return { options: [], selected: [] };
+  const supabase = await createServerClient();
+  if (!supabase) return { options: [], selected: [] };
+  const [{ data: cats }, { data: links }] = await Promise.all([
+    supabase.from("categories").select("id, name, kind").order("sort_order").order("name"),
+    courseId
+      ? supabase.from("course_categories").select("category_id").eq("course_id", courseId)
+      : Promise.resolve({ data: [] as { category_id: string }[] }),
+  ]);
+  return {
+    options: (cats ?? []) as CategoryOption[],
+    selected: (links ?? []).map((l) => l.category_id),
+  };
+}
+
+/** Replaces a course's category tags. */
+export async function setCourseCategories(courseId: string, categoryIds: string[]) {
+  if (isDemoMode()) return;
+  const supabase = await createServerClient();
+  if (!supabase) return;
+  const { error: delError } = await supabase.from("course_categories").delete().eq("course_id", courseId);
+  if (delError) throw new Error(`setCourseCategories: ${delError.message}`);
+  if (!categoryIds.length) return;
+  const { error } = await supabase
+    .from("course_categories")
+    .insert(categoryIds.map((category_id) => ({ course_id: courseId, category_id })));
+  if (error) throw new Error(`setCourseCategories: ${error.message}`);
+}

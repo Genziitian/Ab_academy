@@ -97,7 +97,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     if (mounted && !_enteringApp) setState(() => _enteringApp = true);
     await ref.read(sessionProvider.notifier).signIn();
     if (!mounted) return;
-    context.go(Routes.home);
+    final needsProfile = ref.read(sessionProvider)?.needsProfile ?? false;
+    context.go(needsProfile ? Routes.profileSetup : Routes.home);
   }
 
   void _showSigningIn() {
@@ -294,19 +295,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           animation: _intro,
                           from: 0.3,
                           to: 0.75,
-                          child: _GoogleButton(
-                            onPressed: _googleLogin,
-                            busy: _busy,
-                          ),
+                          child: Env.phoneLogin
+                              ? _phoneForm()
+                              : _PhoneComingSoon(onTap: _phoneComingSoon),
                         ),
                         const SizedBox(height: 12),
                         _Reveal(
                           animation: _intro,
                           from: 0.4,
                           to: 0.85,
-                          child: Env.phoneLogin
-                              ? _phoneForm()
-                              : _PhoneComingSoon(onTap: _phoneComingSoon),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (Env.phoneLogin) ...[
+                                _orDivider(),
+                                const SizedBox(height: 12),
+                              ],
+                              _GoogleButton(
+                                onPressed: _googleLogin,
+                                busy: _busy,
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Center(
@@ -397,29 +407,42 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  /// Mobile number + Send OTP, shown when [Env.phoneLogin] is on.
+  Widget _orDivider() => Row(
+    children: [
+      const Expanded(child: Divider(color: AppColors.border)),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Text(tx.or, style: AppText.eyebrow(size: 12, letterSpacing: 1)),
+      ),
+      const Expanded(child: Divider(color: AppColors.border)),
+    ],
+  );
+
+  /// WhatsApp number + "Send code on WhatsApp": the main way in.
   Widget _phoneForm() {
     final focused = _focusNode.hasFocus || _controller.text.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
         Row(
           children: [
-            const Expanded(child: Divider(color: AppColors.border)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                tx.or,
-                style: AppText.eyebrow(size: 12, letterSpacing: 1),
-              ),
+            const Icon(
+              LucideIcons.messageCircle,
+              size: 18,
+              color: Color(0xFF1FA855),
             ),
-            const Expanded(child: Divider(color: AppColors.border)),
+            const SizedBox(width: 8),
+            Text(
+              tx.signInWithWhatsApp,
+              style: AppText.tabular(15, FontWeight.w600, color: AppColors.ink),
+            ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 4),
+        Text(tx.whatsappLoginLead, style: AppText.meta),
+        const SizedBox(height: 12),
         Text(
-          tx.mobileNumber,
+          tx.whatsappNumber,
           style: AppText.tabular(13, FontWeight.w500, color: AppColors.ink),
         ),
         const SizedBox(height: 6),

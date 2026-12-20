@@ -9,6 +9,10 @@ class Student {
     required this.medium,
     this.stream,
     this.studentCode,
+    this.email,
+    this.verifiedPhone,
+    this.categoryIds = const [],
+    this.needsProfile = false,
   });
 
   final String fullName;
@@ -21,6 +25,19 @@ class Student {
   /// Permanent random id from `profiles.student_code`, e.g. ABA-S-4MZT8KQ2.
   /// Students quote it to support; it never changes.
   final String? studentCode;
+
+  /// Contact email from `profiles.email` (null for most WhatsApp sign-ins).
+  final String? email;
+
+  /// The verified WhatsApp number, e.g. +919876543210, or null.
+  final String? verifiedPhone;
+
+  /// The student's class and "also preparing for" categories.
+  final List<String> categoryIds;
+
+  /// True until the student has a name and a class: they see
+  /// "Complete your profile" once after signing in.
+  final bool needsProfile;
 
   String get initials {
     final parts = fullName.trim().split(RegExp(r'\s+'));
@@ -41,6 +58,10 @@ class Student {
         medium: medium ?? this.medium,
         stream: stream ?? this.stream,
         studentCode: studentCode,
+        email: email,
+        verifiedPhone: verifiedPhone,
+        categoryIds: categoryIds,
+        needsProfile: needsProfile,
       );
 }
 

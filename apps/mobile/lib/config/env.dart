@@ -43,10 +43,13 @@ abstract final class Env {
   /// Notes attached to a lecture open either way.
   static const notesLive = bool.fromEnvironment('NOTES_LIVE');
 
-  /// Mobile-number (OTP) sign-in. Off shows it as "coming soon" and Google is
-  /// the only way in; build with --dart-define=PHONE_LOGIN=true once SMS is set
-  /// up in Supabase.
-  static const phoneLogin = bool.fromEnvironment('PHONE_LOGIN');
+  /// Sign in with WhatsApp (the code arrives on WhatsApp through the Supabase
+  /// Send SMS hook). On by default; build with --dart-define=PHONE_LOGIN=false
+  /// to show it as "coming soon" instead.
+  static const phoneLogin = bool.fromEnvironment(
+    'PHONE_LOGIN',
+    defaultValue: true,
+  );
 
   /// Selling courses inside the app through Google Play Billing (see
   /// lib/data/remote/play_store.dart). On by default; build with

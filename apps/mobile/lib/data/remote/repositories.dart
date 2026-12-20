@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     show FunctionException, HttpMethod, PostgrestException;
 
 import '../models/banner.dart';
+import '../models/category.dart';
 import '../models/course.dart';
 import '../models/popup.dart';
 import '../models/schedule.dart';
@@ -22,20 +23,103 @@ abstract final class Repo {
     final id = Api.currentUserId;
     if (id == null) return null;
 
-    final profile = await Api.client
+    final Future<Map<String, dynamic>?> profileF = Api.client
         .from('profiles')
         .select('full_name, phone, email, student_code')
         .eq('id', id)
         .maybeSingle();
-    if (profile == null) return null;
-
-    final studentProfile = await Api.client
+    final Future<Map<String, dynamic>?> studentF = Api.client
         .from('student_profiles')
         .select('class_level, board, medium, stream, school')
         .eq('user_id', id)
         .maybeSingle();
+    final Future<List<Map<String, dynamic>>> catsF = Api.client
+        .from('student_categories')
+        .select('category_id, categories ( kind )')
+        .eq('user_id', id);
+    final (profile, studentProfile, cats) = await (
+      profileF,
+      studentF,
+      catsF,
+    ).wait;
+    if (profile == null) return null;
 
-    return studentFromRows(profile, studentProfile);
+    return studentFromRows(
+      profile,
+      studentProfile,
+      categoryIds: cats.map((r) => r['category_id'] as String).toList(),
+      hasClass: cats.any(
+        (r) => (r['categories'] as Map?)?['kind'] == 'class',
+      ),
+    );
+  }
+
+  /// Active classes and tracks, in the admin's order.
+  static Future<List<AppCategory>> categories() async {
+    final rows = await Api.client
+        .from('categories')
+        .select('id, slug, name, name_hi, kind, class_level')
+        .eq('is_active', true)
+        .order('sort_order')
+        .order('name');
+    return rows.map(AppCategory.fromRow).toList();
+  }
+
+  /// Saves name, optional email and categories in one call. Returns false
+  /// when the email already belongs to another account.
+  static Future<bool> saveProfile({
+    required String fullName,
+    String? email,
+    required List<String> categoryIds,
+  }) async {
+    try {
+      final result = await Api.client.rpc(
+        'set_my_profile',
+        params: {
+          'p_full_name': fullName,
+          'p_email': email,
+          'p_category_ids': categoryIds,
+        },
+      );
+      return result != 'email_taken';
+    } on PostgrestException catch (e) {
+      throw ProfileSaveException(e.message);
+    }
+  }
+
+  /// Sends a WhatsApp code to add [phone] to the signed-in account.
+  static Future<void> sendLinkCode(String phone) async {
+    await _accountLink({'action': 'send', 'phone': phone});
+  }
+
+  /// Checks the code. Returns true when another account with that number
+  /// was joined into this one.
+  static Future<bool> verifyLinkCode(String phone, String code) async {
+    final data = await _accountLink({
+      'action': 'verify',
+      'phone': phone,
+      'code': code,
+    });
+    return data['merged'] == true;
+  }
+
+  static Future<Map<String, dynamic>> _accountLink(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final response = await Api.client.functions.invoke(
+        'account-link',
+        body: body,
+      );
+      return Map<String, dynamic>.from((response.data as Map?) ?? const {});
+    } on FunctionException catch (e) {
+      final details = e.details;
+      throw ProfileSaveException(
+        details is Map && details['error'] != null
+            ? details['error'].toString()
+            : tx.somethingWentWrong,
+      );
+    }
   }
 
   static Future<void> saveSetup({
@@ -61,7 +145,8 @@ abstract final class Repo {
     original_price_inr, rating, lessons_count, highlights, subjects, thumbnail_hue,
     thumbnail_url, is_published,
     course_teachers ( is_primary, teachers ( display_name, subjects ) ),
-    course_batches ( id, name )
+    course_batches ( id, name ),
+    course_categories ( category_id )
   ''';
 
   /// Ids of the courses this student has active access to.
@@ -864,4 +949,13 @@ class LessonInfo {
   final int durationMinutes;
   final List<({String id, String title, bool isNotes, int minutes})>
   chapterLessons;
+}
+
+/// A profile or WhatsApp-number change that could not be saved; [message] is
+/// ready to show to the student.
+class ProfileSaveException implements Exception {
+  const ProfileSaveException(this.message);
+  final String message;
+  @override
+  String toString() => message;
 }

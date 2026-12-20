@@ -4,7 +4,7 @@ import { EmptyRow, PageHeader } from "@/components/admin/AdminChrome";
 import { IconPlus } from "@/components/admin/AdminIcons";
 import { ConfirmDelete, Modal } from "@/components/admin/Dialog";
 import { formatRupees } from "@/lib/admin/format";
-import { listCourses, listLessons } from "@/lib/admin/data";
+import { listCourses, listLessons, getCourseCategoryOptions } from "@/lib/admin/data";
 import { courseArt, thumbnailGradient } from "@/lib/courses";
 import { deleteCourseAction } from "./actions";
 import { CourseForm } from "./CourseForm";
@@ -14,7 +14,7 @@ export const metadata = { title: "Courses" };
 const HUES = [20, 150, 270, 200, 330, 60];
 
 export default async function AdminCoursesPage() {
-  const [courses, lessons] = await Promise.all([listCourses(), listLessons()]);
+  const [courses, lessons, cats] = await Promise.all([listCourses(), listLessons(), getCourseCategoryOptions()]);
 
   const stats = new Map<string, { chapters: Set<string>; lectures: number; live: number }>();
   for (const l of lessons) {
@@ -42,7 +42,7 @@ export default async function AdminCoursesPage() {
               </>
             }
           >
-            <CourseForm />
+            <CourseForm categories={cats.options} />
           </Modal>
         }
       />

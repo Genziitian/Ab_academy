@@ -59,17 +59,27 @@ String sizeLabel(int? bytes) {
 
 // ------------------------------------------------------------------ student
 
-Student studentFromRows(Json profile, Json? studentProfile) {
+Student studentFromRows(
+  Json profile,
+  Json? studentProfile, {
+  List<String> categoryIds = const [],
+  bool hasClass = false,
+}) {
+  final name = (profile['full_name'] as String?)?.trim() ?? '';
+  final phone = (profile['phone'] as String?)?.trim();
+  final email = (profile['email'] as String?)?.trim();
   return Student(
-    fullName: (profile['full_name'] as String?)?.trim().isNotEmpty == true
-        ? profile['full_name'] as String
-        : 'Student',
-    phone: (profile['phone'] as String?) ?? (profile['email'] as String?) ?? '',
+    fullName: name.isNotEmpty ? name : 'Student',
+    phone: phone?.isNotEmpty == true ? phone! : (email ?? ''),
     classLevel: (studentProfile?['class_level'] as int?) ?? 12,
     board: (studentProfile?['board'] as String?) ?? '',
     medium: (studentProfile?['medium'] as String?) ?? 'Hindi',
     stream: studentProfile?['stream'] as String?,
     studentCode: profile['student_code'] as String?,
+    email: email?.isNotEmpty == true ? email : null,
+    verifiedPhone: phone?.isNotEmpty == true ? phone : null,
+    categoryIds: categoryIds,
+    needsProfile: name.isEmpty || !hasClass,
   );
 }
 
@@ -133,6 +143,10 @@ Course courseFromRow(Json row, {required bool isEnrolled}) {
     thumbnailHue: (row['thumbnail_hue'] as int?) ?? 214,
     thumbnailUrl: row['thumbnail_url'] as String?,
     language: (row['language'] as String?) ?? 'Hindi + English',
+    categoryIds: ((row['course_categories'] as List?) ?? const [])
+        .map((e) => (e as Json)['category_id'] as String?)
+        .whereType<String>()
+        .toList(),
   );
 }
 

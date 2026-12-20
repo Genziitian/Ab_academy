@@ -1,10 +1,19 @@
 import { ModalActions, ModalForm } from "@/components/admin/Dialog";
 import { CheckboxField, Field, SelectField, TextAreaField } from "@/components/admin/Fields";
+import type { CategoryOption } from "@/lib/admin/data";
 import type { AdminCourse } from "@/lib/admin/types";
 import { saveCourseAction } from "./actions";
 
 /** Course details, in a pop-up. Used for "New course" and "Edit details". */
-export function CourseForm({ course }: { course?: AdminCourse }) {
+export function CourseForm({
+  course,
+  categories = [],
+  selected = [],
+}: {
+  course?: AdminCourse;
+  categories?: CategoryOption[];
+  selected?: string[];
+}) {
   return (
     <ModalForm action={saveCourseAction}>
       {course ? <input type="hidden" name="id" value={course.id} /> : null}
@@ -53,6 +62,22 @@ export function CourseForm({ course }: { course?: AdminCourse }) {
         <span className="mt-1 block text-xs text-taupe">16:9, up to 5 MB. Leave empty to keep the current one.</span>
       </label>
       {course?.thumbnailUrl ? <CheckboxField label="Remove current thumbnail" name="removeThumbnail" /> : null}
+      {categories.length ? (
+        <fieldset>
+          <input type="hidden" name="categoriesShown" value="1" />
+          <legend className="text-[13px] font-semibold text-coal">Show to students in</legend>
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">
+            {categories.map((c) => (
+              <label key={c.id} className="flex items-center gap-2 text-sm text-coal">
+                <input type="checkbox" name="category" value={c.id} defaultChecked={selected.includes(c.id)} />
+                {c.name}
+                {c.kind === "track" ? <span className="text-xs text-taupe">track</span> : null}
+              </label>
+            ))}
+          </div>
+          <span className="mt-1 block text-xs text-taupe">Students in these classes or tracks see this course first. Manage the list under Categories.</span>
+        </fieldset>
+      ) : null}
       <CheckboxField
         label={course ? "Published — visible on the website and app" : "Publish now"}
         name="isPublished"

@@ -176,7 +176,7 @@ class S {
   String get loginPhotoAlt => _('Two students learning with AB Academy', 'AB अकादमी से पढ़ते दो छात्र');
   String get signInWithEmail => _('Sign in with email', 'ईमेल से साइन इन करें');
   String get emailOnlyNote =>
-      _('For accounts created by AB Academy. Students, please use Google.', 'AB अकादमी द्वारा बनाए गए अकाउंट के लिए। छात्र कृपया Google इस्तेमाल करें।');
+      _('For accounts that use an email and password.', 'ईमेल और पासवर्ड वाले अकाउंट के लिए।');
   String get signIn => _('Sign in', 'साइन इन');
   String get signingIn => _('Signing in…', 'साइन इन हो रहा है…');
   String get gettingReady => _('Getting your courses ready', 'आपके कोर्स तैयार हो रहे हैं');
@@ -187,7 +187,14 @@ class S {
   String get mobileSoonSnack =>
       _('Sign-in with mobile number is coming soon. Use Google for now.', 'मोबाइल नंबर से साइन इन जल्द आ रहा है। अभी Google इस्तेमाल करें।');
   String get mobileNumber => _('Mobile number', 'मोबाइल नंबर');
-  String get sendOtp => _('Send OTP', 'OTP भेजें');
+  String get sendOtp => _('Send code on WhatsApp', 'WhatsApp पर कोड भेजें');
+  String get signInWithWhatsApp => _('Sign in with WhatsApp', 'WhatsApp से साइन इन करें');
+  String get whatsappNumber => _('WhatsApp number', 'WhatsApp नंबर');
+  String get whatsappLoginLead => _(
+    "We'll send a 6-digit code to this number on WhatsApp. New here? Your account is made automatically.",
+    'हम इस नंबर पर WhatsApp पर 6 अंकों का कोड भेजेंगे। नए हैं? आपका अकाउंट अपने आप बन जाएगा।',
+  );
+  String get enterTenDigits => _('Enter your 10-digit WhatsApp number.', 'अपना 10 अंकों का WhatsApp नंबर डालें।');
   String get or => _('OR', 'या');
   String get agreePre => _('By continuing you agree to our ', 'आगे बढ़कर आप हमारी ');
   String get terms => _('Terms', 'शर्तों');
@@ -197,7 +204,8 @@ class S {
   String get quickLogin => _('Quick login (skip OTP)', 'क्विक लॉग इन (OTP छोड़ें)');
   String get quickLoginNote =>
       _('Debug builds only — signs you in as the demo student.', 'सिर्फ़ डीबग बिल्ड — डेमो छात्र के रूप में साइन इन करता है।');
-  String get otpSendFailed => _('Could not send the OTP. Try again.', 'OTP नहीं भेजा जा सका। फिर कोशिश करें।');
+  String get otpSendFailed => _('Could not send the code. Try again.', 'कोड नहीं भेजा जा सका। फिर कोशिश करें।');
+  String get somethingWentWrong => _('Something went wrong. Please try again.', 'कुछ गड़बड़ हुई। फिर कोशिश करें।');
   String get quickLoginFailed => _('Quick login failed.', 'क्विक लॉग इन नहीं हुआ।');
   String get googleIncomplete => _(
     'Google sign-in did not complete. Try again or use your mobile number.',
@@ -211,18 +219,79 @@ class S {
     'इस ऐप बिल्ड में Google साइन इन अभी सेट नहीं है।',
   );
 
-  String get otpTitle => _('Enter the 6-digit OTP', '6 अंकों का OTP डालें');
-  String otpSentTo(String phone) => _('Sent to +91 $phone · ', '+91 $phone पर भेजा गया · ');
-  String otpResentTo(String phone) => _('OTP resent to +91 $phone', 'OTP फिर से +91 $phone पर भेजा गया');
-  String get otpResendFailed => _('Could not resend the OTP.', 'OTP फिर से नहीं भेजा जा सका।');
+  String get otpTitle => _('Check your WhatsApp', 'अपना WhatsApp देखें');
+  String otpSentTo(String phone) =>
+      _('We sent a 6-digit code to +91 $phone on WhatsApp · ', 'हमने +91 $phone पर WhatsApp पर 6 अंकों का कोड भेजा है · ');
+  String otpResentTo(String phone) => _('New code sent on WhatsApp to +91 $phone', 'नया कोड +91 $phone पर WhatsApp पर भेजा गया');
+  String get otpResendFailed => _('Could not send a new code.', 'नया कोड नहीं भेजा जा सका।');
+  String get otpResendLimit => _(
+    'You can ask for 2 new codes in an hour.',
+    'एक घंटे में 2 बार नया कोड माँग सकते हैं।',
+  );
+  String get pasteCode => _('Paste code', 'कोड पेस्ट करें');
+  String get changeNumber => _('Change number', 'नंबर बदलें');
   String get otpWrong => _('That code did not work.', 'यह कोड सही नहीं है।');
+  String get otpWrongOrExpired =>
+      _('This code is wrong or has expired. Check WhatsApp and try again.', 'यह कोड ग़लत है या इसका समय ख़त्म हो गया। WhatsApp देखें और फिर कोशिश करें।');
+  String get otpWaitMinute =>
+      _('Please wait a minute before asking for a new code.', 'नया कोड माँगने से पहले एक मिनट रुकें।');
+  String get whatsappNotReady => _(
+    'Sign in with WhatsApp is not ready yet. Please use Google or email for now.',
+    'WhatsApp से साइन इन अभी तैयार नहीं है। अभी Google या ईमेल इस्तेमाल करें।',
+  );
   String get otpResendIn => _("Didn't get it? Resend in ", 'नहीं मिला? फिर से भेजें ');
   String get otpDidntGet => _("Didn't get it? ", 'नहीं मिला? ');
-  String get otpResend => _('Resend OTP', 'OTP फिर से भेजें');
+  String get otpResend => _('Send a new code', 'नया कोड भेजें');
   String get verifying => _('Verifying…', 'जाँच हो रही है…');
   String get verifyContinue => _('Verify & continue', 'पुष्टि करें और आगे बढ़ें');
 
   String get setupTitle => _('Class & stream', 'कक्षा और स्ट्रीम');
+
+  // Complete your profile
+  String get profileSetupTitle => _('Complete your profile', 'अपनी प्रोफ़ाइल पूरी करें');
+  String get profileSetupLead => _(
+    'This helps us show the right courses for you.',
+    'इससे हम आपके लिए सही कोर्स दिखा पाएँगे।',
+  );
+  String get editProfile => _('Edit profile', 'प्रोफ़ाइल बदलें');
+  String get yourName => _('Your name', 'आपका नाम');
+  String get yourNameHint => _('Full name', 'पूरा नाम');
+  String get emailOptional => _('Email (optional)', 'ईमेल (वैकल्पिक)');
+  String get emailHint => _('you@example.com', 'you@example.com');
+  String get emailFromSignIn => _('Email', 'ईमेल');
+  String get yourClass => _('Your class', 'आपकी कक्षा');
+  String get alsoPreparingFor => _('Also preparing for (optional)', 'इसकी भी तैयारी कर रहे हैं (वैकल्पिक)');
+  String get whatsappOptional => _('WhatsApp number (optional)', 'WhatsApp नंबर (वैकल्पिक)');
+  String get addWhatsApp => _('Add WhatsApp number', 'WhatsApp नंबर जोड़ें');
+  String get whatsappAdded => _('WhatsApp number added.', 'WhatsApp नंबर जुड़ गया।');
+  String get whatsappMerged => _(
+    'WhatsApp number added. Your other account with this number is now joined to this one.',
+    'WhatsApp नंबर जुड़ गया। इस नंबर वाला आपका दूसरा अकाउंट अब इसी में जुड़ गया है।',
+  );
+  String get addWhatsAppLead => _(
+    "We'll send a code on WhatsApp. If this number already has an AB Academy account, it joins this one: your courses stay together.",
+    'हम WhatsApp पर कोड भेजेंगे। अगर इस नंबर से पहले से AB अकादमी अकाउंट है, तो वह इसी में जुड़ जाएगा: आपके कोर्स एक साथ रहेंगे।',
+  );
+  String get enterCode => _('Enter the 6-digit code', '6 अंकों का कोड डालें');
+  String get verify => _('Verify', 'पुष्टि करें');
+  String get enterYourName => _('Please enter your name.', 'कृपया अपना नाम डालें।');
+  String get chooseYourClass => _('Please choose your class.', 'कृपया अपनी कक्षा चुनें।');
+  String get invalidEmail => _('Please enter a valid email.', 'कृपया सही ईमेल डालें।');
+  String get emailTaken => _(
+    'This email already has an account. Sign in with that email (or Google), then add your WhatsApp number in Profile, so everything stays in one account.',
+    'इस ईमेल से पहले से अकाउंट है। उस ईमेल (या Google) से साइन इन करें, फिर प्रोफ़ाइल में अपना WhatsApp नंबर जोड़ें, ताकि सब एक ही अकाउंट में रहे।',
+  );
+  String get profileSaved => _('Profile saved.', 'प्रोफ़ाइल सेव हो गई।');
+  String get saveAndContinue => _('Save & continue', 'सेव करें और आगे बढ़ें');
+
+  // Recommended courses
+  String get recommendedForYou => _('Recommended for you', 'आपके लिए');
+  String get browseAll => _('Browse all courses', 'सभी कोर्स देखें');
+  String get otherCourses => _('Other courses', 'दूसरे कोर्स');
+  String get coursesComingSoonForClass => _(
+    'Courses for your class are coming soon. Meanwhile, try the free demo.',
+    'आपकी कक्षा के कोर्स जल्द आ रहे हैं। तब तक फ़्री डेमो देखें।',
+  );
   String get step1of2 => _('Step 1 of 2', 'चरण 1 / 2');
   String get step2of2 => _('Step 2 of 2', 'चरण 2 / 2');
   String get whichClass => _('Which class are you in?', 'आप किस कक्षा में हैं?');

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { IconArrowUp, IconChevronDown, IconExternal, IconFile, IconPencil, IconPlay, IconPlus } from "@/components/admin/AdminIcons";
 import { ConfirmDelete, Modal, ModalActions, ModalForm } from "@/components/admin/Dialog";
 import { Field } from "@/components/admin/Fields";
-import { getCourse, getCourseTree } from "@/lib/admin/data";
+import { getCourse, getCourseCategoryOptions, getCourseTree } from "@/lib/admin/data";
 import { formatRupees } from "@/lib/admin/format";
 import { courseArt } from "@/lib/courses";
 import { deleteCourseAction } from "../actions";
@@ -39,7 +39,7 @@ export default async function ManageCoursePage({ params }: { params: Promise<{ i
   const { id } = await params;
   const course = await getCourse(id);
   if (!course) notFound();
-  const subjects = await getCourseTree(id);
+  const [subjects, cats] = await Promise.all([getCourseTree(id), getCourseCategoryOptions(id)]);
 
   const chapters = subjects.flatMap((s) => s.chapters);
   const lessons = chapters.flatMap((c) => c.lessons);
@@ -94,7 +94,7 @@ export default async function ManageCoursePage({ params }: { params: Promise<{ i
                 </>
               }
             >
-              <CourseForm course={course} />
+              <CourseForm course={course} categories={cats.options} selected={cats.selected} />
             </Modal>
             {slug ? (
               <Link

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { deleteCourse, publicUrl, saveCourse, uploadToBucket } from "@/lib/admin/data";
+import { deleteCourse, publicUrl, saveCourse, uploadToBucket, setCourseCategories } from "@/lib/admin/data";
 import { requireFullAdmin } from "@/lib/admin/auth";
 
 export async function saveCourseAction(formData: FormData) {
@@ -28,7 +28,7 @@ export async function saveCourseAction(formData: FormData) {
     thumbnailUrl = null;
   }
 
-  await saveCourse({
+  const savedId = await saveCourse({
     id: id || undefined,
     thumbnailUrl,
     title: String(formData.get("title") ?? "").trim(),
@@ -46,6 +46,10 @@ export async function saveCourseAction(formData: FormData) {
       .filter(Boolean),
     isPublished: formData.get("isPublished") === "on",
   });
+
+  if (savedId && formData.get("categoriesShown") === "1") {
+    await setCourseCategories(savedId, formData.getAll("category").map(String).filter(Boolean));
+  }
 
   revalidatePath("/admin/courses", "layout");
   revalidatePath("/admin");

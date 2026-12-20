@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/env.dart';
 import '../models/banner.dart';
+import '../models/category.dart';
 import '../models/content.dart';
 import '../models/course.dart';
 import '../models/popup.dart';
@@ -36,6 +37,21 @@ final remoteStudentProvider = FutureProvider<Student>((ref) async {
 final authStateProvider = StreamProvider((ref) {
   if (!ref.watch(hasBackendProvider)) return const Stream.empty();
   return AuthRepo.changes;
+});
+
+// ------------------------------------------------------------ categories
+
+/// Classes and tracks the admin has switched on, in the admin's order.
+final categoriesProvider = FutureProvider<List<AppCategory>>((ref) async {
+  if (!ref.watch(hasBackendProvider)) {
+    return const [
+      AppCategory(id: 'c9', slug: 'class-9', name: 'Class 9', nameHi: 'कक्षा 9', kind: 'class', classLevel: 9),
+      AppCategory(id: 'c10', slug: 'class-10', name: 'Class 10', nameHi: 'कक्षा 10', kind: 'class', classLevel: 10),
+      AppCategory(id: 'c11', slug: 'class-11', name: 'Class 11', nameHi: 'कक्षा 11', kind: 'class', classLevel: 11),
+      AppCategory(id: 'c12', slug: 'class-12', name: 'Class 12', nameHi: 'कक्षा 12', kind: 'class', classLevel: 12),
+    ];
+  }
+  return Repo.categories();
 });
 
 // --------------------------------------------------------------- courses

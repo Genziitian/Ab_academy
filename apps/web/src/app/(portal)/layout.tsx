@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { PortalMobileNav, PortalSidebar } from "@/components/portal/PortalNav";
 import { getT } from "@/lib/i18n/server";
 import { getStudent, isPortalDemo } from "@/lib/portal/student";
@@ -12,6 +13,8 @@ export default async function PortalLayout({ children }: { children: React.React
   // Resolves the session up front so an expired one redirects before render.
   const [student, { t }] = await Promise.all([getStudent(), getT()]);
   const demo = isPortalDemo();
+  // First sign-in: name and class first, so the right courses show.
+  if (student.needsProfile) redirect("/welcome");
   const nav = {
     name: student.name,
     initials: student.initials,
