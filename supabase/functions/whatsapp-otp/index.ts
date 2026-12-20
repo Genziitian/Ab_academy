@@ -6,15 +6,19 @@
 //   Secret  generated there; store it as SEND_SMS_HOOK_SECRET.
 // Requests are signed (Standard Webhooks); unsigned calls are refused.
 //
-// Limits per number: one code a minute, three an hour. A new number gets a
+// Limits per number: one code a minute, five an hour. A new number gets a
 // new account automatically (Supabase does that on first verify).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { checkSendLimit, LimitError, recordSend, sendWhatsAppCode } from "../_shared/whatsapp.ts";
 
+// Errors go back with HTTP 200 and the real code inside the body: that is the
+// only way Supabase Auth passes our message on to the student. A 429 or 503
+// status makes Auth say "Service currently unavailable due to hook", and 400
+// or 500 become other generic errors.
 const hookError = (http_code: number, message: string) =>
   new Response(JSON.stringify({ error: { http_code, message } }), {
-    status: http_code,
+    status: 200,
     headers: { "Content-Type": "application/json" },
   });
 

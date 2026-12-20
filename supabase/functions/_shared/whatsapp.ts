@@ -1,5 +1,5 @@
 // WhatsApp login codes through Meta's Cloud API, with the send limits every
-// code shares: one minute between codes and three per number per hour (the
+// code shares: one minute between codes and five per number per hour (the
 // first code and two resends).
 //
 // Secrets: WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TEMPLATE,
@@ -9,7 +9,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 const GRAPH = "https://graph.facebook.com/v23.0";
 export const RESEND_AFTER_SECONDS = 60;
-export const MAX_PER_HOUR = 3;
+export const MAX_PER_HOUR = 5;
 
 /** "+91 98765-43210", "919876543210", "9876543210" → "919876543210"; null if not a valid Indian mobile. */
 export function normalizeIndianMobile(input: string): string | null {
