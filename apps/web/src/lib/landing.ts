@@ -92,7 +92,7 @@ export const FEATURES = [
 ] as const;
 
 export const FAQS = [
-  ["Is it in Hindi or Hinglish?", "You choose. Every course is taught in Hindi or in Hinglish (Hindi with English terms) — pick your language when you enroll."],
+  ["What language is it taught in?", "Hinglish: Hindi with English terms. Every course is one batch for everyone, so Hindi-medium and English-medium students learn together."],
   ["When do classes start?", "Friday, 25 December 2026. Enrol before then and the first classes are waiting in your account on day one."],
   ["Are classes live or recorded?", "Classes are recorded so you can watch at your own time and rewatch anytime. Doubts are solved live in regular doubt sessions."],
   ["Where do I ask doubts?", "Under each lecture. Your question goes to the teacher’s doubt queue and you get a notification when it is answered."],

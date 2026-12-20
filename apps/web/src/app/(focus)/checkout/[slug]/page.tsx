@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { BrandMark, Wordmark } from "@/components/icons";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { fetchCourseBySlug } from "@/lib/catalog";
-import { courseArt, getCourse, isCourseLanguage } from "@/lib/courses";
+import { courseArt, getCourse } from "@/lib/courses";
 import { courseTitle, validityText } from "@/lib/i18n/content";
 import { getT } from "@/lib/i18n/server";
 import { TEACHER } from "@/lib/landing";
@@ -34,13 +34,10 @@ async function isEnrolled(courseId: string | undefined) {
 
 export default async function CheckoutPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ lang?: string }>;
 }) {
   const { slug } = await params;
-  const { lang } = await searchParams;
   // Signs the visitor in first; enrolment needs an account.
   const student = await getStudent();
 
@@ -70,7 +67,6 @@ export default async function CheckoutPage({
       </header>
       <CheckoutView
         enrolled={enrolled}
-        initialLanguage={isCourseLanguage(lang) ? lang : "Hindi"}
         student={{ name: student.name, contact: student.email ?? student.phone ?? "" }}
         course={{
           id: course.id ?? null,

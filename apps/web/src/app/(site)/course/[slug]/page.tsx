@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminManageButton } from "@/components/AdminManageButton";
 import { CurriculumAccordion, FaqList } from "@/components/CurriculumAccordion";
-import { EnrollWithLanguage } from "@/components/LanguagePicker";
+import { EnrollButton } from "@/components/LanguagePicker";
 import { Check, Panel, Pill } from "@/components/ui";
 import { fetchCourseBySlug } from "@/lib/catalog";
 import { CRASH_COURSE_DAYS, courseArt, discountPercent, formatInr, getCourse, initials } from "@/lib/courses";
@@ -42,7 +42,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
     [String(chapters.length || course.lessons), c.statChapters],
     [String(CRASH_COURSE_DAYS), c.statPlan],
     [c.statEach, c.statEachLabel],
-    [t.common.hindiOrHinglish, c.statLang],
+    [t.common.hinglish, c.statLang],
   ];
 
   return (
@@ -149,7 +149,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 </>
               ) : null}
             </div>
-            <EnrollWithLanguage slug={course.slug} />
+            <EnrollButton slug={course.slug} />
             <dl className="mt-6 flex flex-col gap-2.5 border-t border-ab-rule pt-5 text-sm">
               {[
                 [c.eachChapter, c.eachChapterValue],

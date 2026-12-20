@@ -23,7 +23,7 @@ export const en = {
     viewAll: "View all",
     hindi: "Hindi",
     hinglish: "Hinglish",
-    hindiOrHinglish: "Hindi or Hinglish",
+    hindiOrHinglish: "Hinglish (Hindi + English)",
     languageSwitch: "Language",
     validityDefault: "Until 31 March 2027",
     crashCourse: (subject: string) => `${subject} Crash Course`,
@@ -95,7 +95,7 @@ export const en = {
   home: {
     eyebrow: "Class 12 crash course · Physics · Chemistry · Maths",
     title: "Last attempt to score 90%.",
-    lead: "The last 35 days before your board exam, with Ajit Sir: a recorded class for every chapter, the important topics, the most important questions and a 35-day master plan. In Hindi or Hinglish.",
+    lead: "The last 35 days before your board exam, with Ajit Sir: a recorded class for every chapter, the important topics, the most important questions and a 35-day master plan. In Hinglish (Hindi + English).",
     offerTitle: "What you get in the crash course",
     offerItems: [
       "Recorded class for every chapter",
@@ -110,7 +110,7 @@ export const en = {
     offerPriceLabel: "Per subject, from",
     offerCta: "Join the crash course",
     meta: (date: string, from: string | null) =>
-      [`Classes start ${date}`, from ? `from ${from} a subject` : null, "Hindi or Hinglish"].filter(Boolean) as string[],
+      [`Classes start ${date}`, from ? `from ${from} a subject` : null, "Hinglish (Hindi + English)"].filter(Boolean) as string[],
     ctaCourses: "See the courses",
     ctaDemo: "Watch the free demo",
 
@@ -152,7 +152,7 @@ export const en = {
       "Practice every chapter",
       "Premium notes",
       "Most important questions",
-      "Hindi or Hinglish",
+      "Hinglish (Hindi + English)",
       "App + website",
       "Subject summary",
     ],
@@ -180,7 +180,7 @@ export const en = {
     faqEyebrow: "Questions",
     faqTitle: "Asked often.",
     faqs: [
-      ["Is it in Hindi or Hinglish?", "You choose. Every course is taught in Hindi or in Hinglish (Hindi with English terms) — pick your language when you enroll."],
+      ["What language is it taught in?", "Hinglish: Hindi with English terms. Every course is one batch for everyone, so Hindi-medium and English-medium students learn together."],
       ["When do classes start?", "Friday, 25 December 2026. Enrol before then and the first classes are waiting in your account on day one."],
       ["Are classes live or recorded?", "Classes are recorded, so you can watch at your own time and rewatch anytime. Doubts are solved live in regular doubt sessions."],
       ["Where do I ask doubts?", "Under each lecture, or in a live doubt session. You get a notification when your doubt is answered."],
@@ -220,7 +220,7 @@ export const en = {
     statPlan: "Day plan",
     statEach: "20+",
     statEachLabel: "Lectures",
-    statLang: "Your choice of language",
+    statLang: "Hindi + English · one batch",
     includedTitle: "What's included",
     deliverables: (n: number, subject: string) => [
       ["Score 90% in the last 35 days", `Your last attempt: every ${subject} chapter as a recorded lecture and a practice session (20+ lectures).`],
@@ -255,12 +255,10 @@ export const en = {
     language: "Language",
     trust: ["Chapter-by-chapter plan", "On the website and the app", "Premium notes and recordings included"],
     questions: "Questions before you buy?",
-    chooseLanguage: "Choose your language",
-    enrollIn: (lang: string) => `Enroll in ${lang}`,
-    langHints: { Hindi: "पूरी पढ़ाई हिंदी में", Hinglish: "Hindi with English terms" } as Record<string, string>,
+    enrollNow: "Enroll now",
     manage: "Manage course",
     faqs: [
-      ["What language is it taught in?", "Hindi or Hinglish. You choose when you enroll, and you can change it later from your profile."],
+      ["What language is it taught in?", "Hinglish: Hindi with English terms. There is one batch for everyone."],
       ["Can I download lectures?", "Lectures play inside your account on the website and the app. They can't be downloaded or shared."],
       ["When can I watch?", "Anytime. Every lecture is recorded, so you can pause and rewatch at your own pace."],
       ["How do refunds work?", "Within 7 days of purchase, if you've watched 3 lectures or fewer. The refund policy has the details."],

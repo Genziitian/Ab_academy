@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LanguageToggle } from "@/components/LanguagePicker";
 import { Check, btn } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import type { Dict } from "@/lib/i18n/dictionaries";
@@ -14,7 +13,6 @@ import { formatInr, type CourseLanguage } from "@/lib/courses";
 
 type Props = {
   enrolled: boolean;
-  initialLanguage: CourseLanguage;
   student: { name: string; contact: string };
   course: {
     id: string | null;
@@ -77,17 +75,18 @@ async function callPayments(path: string, token: string, body: Record<string, un
  * Razorpay's own window then offers UPI, cards, net banking and wallets, and
  * the server verifies the payment before the course unlocks.
  */
-export function CheckoutView({ enrolled, initialLanguage, student, course }: Props) {
+export function CheckoutView({ enrolled, student, course }: Props) {
   const t = useT();
   const c = t.checkout;
   const router = useRouter();
-  const [language, setLanguage] = useState<CourseLanguage>(initialLanguage);
+  // One Hinglish (Hindi + English) batch for everyone.
+  const language: CourseLanguage = "Hinglish";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   const discount = Math.max(0, course.originalPrice - course.price);
-  const langName = (l: CourseLanguage) => (l === "Hindi" ? t.common.hindi : t.common.hinglish);
+  const langName = (l: CourseLanguage) => (l === "Hindi" ? t.common.hindi : t.common.hindiOrHinglish);
 
   async function pay() {
     if (busy) return;
@@ -189,10 +188,6 @@ export function CheckoutView({ enrolled, initialLanguage, student, course }: Pro
                 <h2 className="ab-title mt-1 text-xl sm:text-[22px]">{course.title}</h2>
                 <p className="mt-1 text-[15px] text-ab-ink-2">{c.withIn(course.teacher, langName(language))}</p>
               </div>
-            </div>
-            <div className="border-t border-ab-rule px-5 py-5 sm:px-6">
-              <p className="text-sm font-medium text-ab-ink">{c.studyLanguage}</p>
-              <LanguageToggle value={language} onChange={setLanguage} />
             </div>
             <ul className="grid gap-3 border-t border-ab-rule px-5 py-5 text-[15px] text-ab-ink sm:grid-cols-2 sm:px-6">
               {c.includes(course.teacher, course.validity).map((item) => (
