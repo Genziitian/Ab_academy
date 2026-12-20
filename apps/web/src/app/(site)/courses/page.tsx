@@ -8,7 +8,9 @@ export const metadata = {
 };
 
 export default async function CoursesPage({ searchParams }: { searchParams: Promise<{ subject?: string; q?: string }> }) {
-  const [{ subject, q }, courses, { t, locale }] = await Promise.all([searchParams, listCourses(), getT()]);
+  const [{ subject, q }, all, { t, locale }] = await Promise.all([searchParams, listCourses(), getT()]);
+  // The free demo course is not sold, so it is not listed here.
+  const courses = all.filter((c) => c.price > 0);
   const valid = subject && courses.some((c) => c.subjects.includes(subject)) ? subject : null;
   const query = (q ?? "").trim().slice(0, 80);
   return <CoursesCatalog courses={courses} subject={valid} query={query} t={t} locale={locale} />;
