@@ -22,6 +22,9 @@ function otpError(error: { code?: string; message: string }, e: Awaited<ReturnTy
       return e.wait;
     case "phone_provider_disabled":
       return e.notReady;
+    case "otp_disabled":
+    case "signup_disabled":
+      return e.noAccount;
   }
   return error.message || e.generic;
 }
@@ -73,13 +76,16 @@ export async function sendPhoneOtp(
 ): Promise<LoginState> {
   const e = await errs();
   const raw = String(formData.get("phone") ?? "").replace(/\D/g, "");
-  if (raw.length < 10) return { error: e.phone };
+  if (!/^[6-9]\d{9}$/.test(raw.slice(-10))) return { error: e.phone };
   const phone = `+91${raw.slice(-10)}`;
 
   const supabase = await createServerClient();
   if (!supabase) return { error: e.config };
 
-  const { error } = await supabase.auth.signInWithOtp({ phone });
+  // "Log in" never creates an account; "Create account" does, but only once
+  // the code is verified (phone auto-confirm is off).
+  const signup = formData.get("intent") === "signup";
+  const { error } = await supabase.auth.signInWithOtp({ phone, options: { shouldCreateUser: signup } });
   if (error) return { error: otpError(error, e), sent: formData.get("resend") === "1" ? true : undefined, phone };
 
   return { sent: true, phone, sentAt: Date.now() };

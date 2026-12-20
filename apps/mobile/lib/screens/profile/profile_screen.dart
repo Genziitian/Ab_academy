@@ -5,12 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/providers/app_providers.dart';
 import '../../data/providers/feature_providers.dart';
-import '../../data/providers/remote_providers.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/add_whatsapp_sheet.dart';
 import '../../widgets/common.dart';
 import '../../l10n/strings.dart';
 
@@ -40,10 +38,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
-              child: Text(
-                tx.videoQualityHint,
-                style: AppText.meta,
-              ),
+              child: Text(tx.videoQualityHint, style: AppText.meta),
             ),
             for (final q in _qualities)
               ListTile(
@@ -147,9 +142,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _Row(
                   title: tx.whatsappNumber,
                   value: student.verifiedPhone ?? tx.addWhatsApp,
-                  onTap: student.verifiedPhone != null
-                      ? () {}
-                      : () => _addWhatsApp(context, ref),
+                  onTap: () => context.push(Routes.profileEdit),
                 ),
                 if (student.studentCode != null)
                   _Row(
@@ -207,10 +200,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 _Row(
                   title: tx.privacyTerms,
-                  onTap: () => showDemoSnack(
-                    context,
-                    tx.readAtSite,
-                  ),
+                  onTap: () => showDemoSnack(context, tx.readAtSite),
                 ),
               ],
             ),
@@ -365,17 +355,4 @@ class _Row extends StatelessWidget {
 /// current choices; saving returns to Profile.
 void _editClassAndStream(BuildContext context, WidgetRef ref) {
   context.push(Routes.profileEdit);
-}
-
-/// Adds a verified WhatsApp number; an account that already has it is joined
-/// into this one by the server.
-Future<void> _addWhatsApp(BuildContext context, WidgetRef ref) async {
-  final merged = await showAddWhatsAppSheet(context);
-  if (merged == null || !context.mounted) return;
-  await ref.read(sessionProvider.notifier).refreshFromBackend();
-  ref.invalidate(remoteMyCoursesProvider);
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(merged ? tx.whatsappMerged : tx.whatsappAdded)),
-  );
 }

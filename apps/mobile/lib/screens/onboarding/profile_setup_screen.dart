@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -12,7 +13,7 @@ import '../../l10n/strings.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../widgets/add_whatsapp_sheet.dart';
+import '../../widgets/whatsapp_verify_panel.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/common.dart';
 
@@ -138,14 +139,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     }
   }
 
-  Future<void> _addWhatsApp() async {
-    final merged = await showAddWhatsAppSheet(context);
-    if (merged == null || !mounted) return;
+  Future<void> _onWhatsAppVerified(bool merged) async {
     await ref.read(sessionProvider.notifier).refreshFromBackend();
     ref.invalidate(remoteMyCoursesProvider);
     ref.invalidate(remoteCatalogProvider);
     if (!mounted) return;
-    setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(merged ? tx.whatsappMerged : tx.whatsappAdded)),
     );
@@ -183,103 +181,143 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                       children: [
                         if (!widget.editing) ...[
+                          const _Steps(),
+                          const SizedBox(height: 18),
                           Text(tx.profileSetupTitle, style: AppText.h2),
                           const SizedBox(height: 6),
                           Text(tx.profileSetupLead, style: AppText.bodyLg),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 22),
                         ],
-                        TextField(
-                          controller: _name,
-                          textCapitalization: TextCapitalization.words,
-                          autofillHints: const [AutofillHints.name],
-                          maxLength: 80,
-                          decoration: InputDecoration(
-                            labelText: tx.yourName,
-                            hintText: tx.yourNameHint,
-                            counterText: '',
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        if (_signInEmail != null)
-                          _ReadOnlyRow(
-                            icon: LucideIcons.mail,
-                            label: tx.emailFromSignIn,
-                            value: _signInEmail!,
-                          )
-                        else
-                          TextField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            decoration: InputDecoration(
-                              labelText: tx.emailOptional,
-                              hintText: tx.emailHint,
-                            ),
-                          ),
-                        const SizedBox(height: 14),
-                        if (phone != null)
-                          _ReadOnlyRow(
-                            icon: LucideIcons.messageCircle,
-                            label: tx.whatsappNumber,
-                            value: phone,
-                          )
-                        else
-                          OutlinedButton.icon(
-                            onPressed: _saving ? null : _addWhatsApp,
-                            icon: const Icon(
-                              LucideIcons.messageCircle,
-                              size: 18,
-                              color: Color(0xFF1FA855),
-                            ),
-                            label: Text(tx.addWhatsApp),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                              foregroundColor: AppColors.ink,
-                            ),
-                          ),
-                        const SizedBox(height: 26),
-                        Text(tx.yourClass, style: AppText.cardTitleLg),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        _Section(
+                          step: widget.editing ? null : 1,
+                          title: tx.aboutYou,
                           children: [
-                            for (final c in classes)
-                              ChoiceChip(
-                                label: Text(c.label),
-                                selected: _classId == c.id,
-                                onSelected: (_) => setState(() {
-                                  _classId = c.id;
-                                  _error = null;
-                                }),
+                            Row(
+                              children: [
+                                ValueListenableBuilder(
+                                  valueListenable: _name,
+                                  builder: (_, value, _) =>
+                                      _Avatar(name: value.text),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: TextField(
+                                    controller: _name,
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    autofillHints: const [AutofillHints.name],
+                                    maxLength: 80,
+                                    decoration: InputDecoration(
+                                      labelText: tx.yourName,
+                                      hintText: tx.yourNameHint,
+                                      counterText: '',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            if (_signInEmail != null)
+                              _ReadOnlyRow(
+                                icon: LucideIcons.mail,
+                                label: tx.emailFromSignIn,
+                                value: _signInEmail!,
+                              )
+                            else
+                              TextField(
+                                controller: _email,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                decoration: InputDecoration(
+                                  labelText: tx.emailOptional,
+                                  hintText: tx.emailHint,
+                                ),
                               ),
                           ],
                         ),
-                        if (tracks.isNotEmpty) ...[
-                          const SizedBox(height: 24),
-                          Text(tx.alsoPreparingFor, style: AppText.cardTitleLg),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final c in tracks)
-                                FilterChip(
-                                  label: Text(c.label),
-                                  selected: _tracks.contains(c.id),
-                                  onSelected: (on) => setState(() {
-                                    on ? _tracks.add(c.id) : _tracks.remove(c.id);
-                                  }),
+                        const SizedBox(height: 14),
+                        _Section(
+                          step: widget.editing ? null : 2,
+                          title: tx.whatsappNumber,
+                          hint: phone == null ? tx.whatsappVerifyHint : null,
+                          children: [
+                            if (phone != null)
+                              _ReadOnlyRow(
+                                icon: LucideIcons.messageCircle,
+                                label: tx.whatsappNumber,
+                                value: phone,
+                              )
+                            else
+                              WhatsAppVerifyPanel(
+                                onVerified: _onWhatsAppVerified,
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        _Section(
+                          step: widget.editing ? null : 3,
+                          title: tx.yourClass,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final c in classes)
+                                  _Pill(
+                                    label: c.label,
+                                    selected: _classId == c.id,
+                                    onTap: () => setState(() {
+                                      _classId = c.id;
+                                      _error = null;
+                                    }),
+                                  ),
+                              ],
+                            ),
+                            if (tracks.isNotEmpty) ...[
+                              const SizedBox(height: 18),
+                              Text(
+                                tx.alsoPreparingFor,
+                                style: AppText.tabular(
+                                  14,
+                                  FontWeight.w600,
+                                  color: AppColors.ink,
                                 ),
+                              ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final c in tracks)
+                                    _Pill(
+                                      label: c.label,
+                                      multi: true,
+                                      selected: _tracks.contains(c.id),
+                                      onTap: () => setState(() {
+                                        _tracks.contains(c.id)
+                                            ? _tracks.remove(c.id)
+                                            : _tracks.add(c.id);
+                                      }),
+                                    ),
+                                ],
+                              ),
                             ],
-                          ),
-                        ],
+                          ],
+                        ),
                         if (_error != null) ...[
-                          const SizedBox(height: 18),
-                          Text(
-                            _error!,
-                            style: AppText.meta.copyWith(
-                              color: AppColors.liveInk,
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.liveTint,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.dangerBorder),
+                            ),
+                            child: Text(
+                              _error!,
+                              style: AppText.meta.copyWith(
+                                color: AppColors.liveInk,
+                              ),
                             ),
                           ),
                         ],
@@ -343,6 +381,207 @@ class _ReadOnlyRow extends StatelessWidget {
           const Icon(LucideIcons.check, size: 16, color: AppColors.success),
         ],
       ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    required this.children,
+    this.step,
+    this.hint,
+  });
+
+  final int? step;
+  final String title;
+  final String? hint;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (step != null) ...[
+                Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: AppColors.ink,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '$step',
+                    style: AppText.tabular(
+                      12,
+                      FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Text(title, style: AppText.tabular(16, FontWeight.w600)),
+            ],
+          ),
+          if (hint != null) ...[
+            const SizedBox(height: 6),
+            Text(hint!, style: AppText.meta),
+          ],
+          const SizedBox(height: 14),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.multi = false,
+  });
+
+  final String label;
+  final bool selected;
+  final bool multi;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = selected
+        ? (multi ? AppColors.warningTint : AppColors.ink)
+        : AppColors.surface;
+    final fg = selected
+        ? (multi ? AppColors.warningInk : Colors.white)
+        : AppColors.ink;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: selected
+                  ? (multi ? AppColors.warning : AppColors.ink)
+                  : AppColors.borderStrong,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected || multi) ...[
+                Icon(
+                  selected ? LucideIcons.check : LucideIcons.plus,
+                  size: 15,
+                  color: fg,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: AppText.tabular(14, FontWeight.w600, color: fg),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final letters = parts.isEmpty
+        ? 'AB'
+        : parts.length == 1
+        ? parts.first.substring(0, parts.first.length.clamp(0, 2))
+        : '${parts.first[0]}${parts.last[0]}';
+    return Container(
+      width: 54,
+      height: 54,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.warningTint,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        letters.toUpperCase(),
+        style: AppText.tabular(
+          18,
+          FontWeight.w700,
+          color: AppColors.warningInk,
+        ),
+      ),
+    );
+  }
+}
+
+/// "1 Verify number — 2 Your profile".
+class _Steps extends StatelessWidget {
+  const _Steps();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot(String n) => Container(
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.ink,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        n,
+        style: AppText.tabular(11, FontWeight.w700, color: Colors.white),
+      ),
+    );
+    return Row(
+      children: [
+        dot('✓'),
+        const SizedBox(width: 6),
+        Text(tx.stepSignedIn, style: AppText.metaSm),
+        Container(
+          width: 28,
+          height: 1,
+          margin: const EdgeInsets.symmetric(horizontal: 8),
+          color: AppColors.borderStrong,
+        ),
+        dot('2'),
+        const SizedBox(width: 6),
+        Text(
+          tx.stepProfile,
+          style: AppText.tabular(12, FontWeight.w600, color: AppColors.ink),
+        ),
+      ],
     );
   }
 }

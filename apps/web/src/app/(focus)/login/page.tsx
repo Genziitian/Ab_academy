@@ -15,8 +15,8 @@ export const metadata = {
   description: "Student sign-in for AB Academy.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const [{ next, error }, { t, locale }] = await Promise.all([searchParams, getT()]);
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; mode?: string }> }) {
+  const [{ next, error, mode }, { t, locale }] = await Promise.all([searchParams, getT()]);
   const demo = isDemoMode();
   // The console has its own sign-in at /access.
   const cleanNext = safeNext(next, "/dashboard");
@@ -64,7 +64,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 {t.login.errors.generic}
               </p>
             ) : null}
-            <LoginForm next={studentNext} demo={demo} />
+            <LoginForm next={studentNext} demo={demo} initialMode={mode === "signup" ? "signup" : "login"} />
           </div>
         </div>
       </div>

@@ -63,19 +63,24 @@ async function accountLink(body: Record<string, string>): Promise<{ ok: boolean;
   return { ok: Boolean(data?.ok), merged: Boolean(data?.merged), error: data?.error };
 }
 
-/** Add a WhatsApp number: step 1 sends the code, step 2 checks it. */
-export async function linkWhatsApp(prev: LinkState, fd: FormData): Promise<LinkState> {
-  const step = String(fd.get("step") ?? "send");
-  const raw = String(fd.get("phone") ?? "").replace(/\D/g, "");
-  const phone = raw.length >= 10 ? raw.slice(-10) : "";
-  if (!phone) return { ...prev, error: (await getT()).t.login.errors.phone };
+function tenDigits(input: string) {
+  const raw = String(input ?? "").replace(/\D/g, "");
+  return raw.length >= 10 ? raw.slice(-10) : "";
+}
 
-  if (step === "send") {
-    const r = await accountLink({ action: "send", phone });
-    return r.ok ? { sent: true, phone } : { sent: prev.sent, phone, error: r.error };
-  }
+/** Add a WhatsApp number, step 1: send the code. */
+export async function sendLinkCode(phoneInput: string): Promise<LinkState> {
+  const phone = tenDigits(phoneInput);
+  if (!/^[6-9]\d{9}$/.test(phone)) return { error: (await getT()).t.login.errors.phone };
+  const r = await accountLink({ action: "send", phone });
+  return r.ok ? { sent: true, phone } : { phone, error: r.error };
+}
 
-  const code = String(fd.get("code") ?? "").replace(/\D/g, "");
+/** Step 2: check the code. Joins an existing account with that number. */
+export async function verifyLinkCode(phoneInput: string, codeInput: string): Promise<LinkState> {
+  const phone = tenDigits(phoneInput);
+  const code = String(codeInput ?? "").replace(/\D/g, "");
+  if (code.length !== 6) return { sent: true, phone, error: (await getT()).t.login.errors.code };
   const r = await accountLink({ action: "verify", phone, code });
   if (!r.ok) return { sent: true, phone, error: r.error };
   revalidatePath("/", "layout");

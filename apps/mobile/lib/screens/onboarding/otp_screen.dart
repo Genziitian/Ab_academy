@@ -64,7 +64,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   Future<void> _resend(String phone) async {
     _startCountdown();
-    final result = await AuthRepo.sendOtp(phone);
+    final result = await AuthRepo.sendOtp(
+      phone,
+      createUser: ref.read(onboardingProvider).signup,
+    );
     if (!mounted) return;
     if (!result.ok) {
       _timer?.cancel();
@@ -95,9 +98,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     setState(() => _verifying = false);
 
     if (!result.ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? tx.otpWrong)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result.error ?? tx.otpWrong)));
       ref.read(onboardingProvider.notifier).clearOtp();
       _controller.clear();
       return;

@@ -189,6 +189,23 @@ class S {
   String get mobileNumber => _('Mobile number', 'मोबाइल नंबर');
   String get sendOtp => _('Send code on WhatsApp', 'WhatsApp पर कोड भेजें');
   String get signInWithWhatsApp => _('Sign in with WhatsApp', 'WhatsApp से साइन इन करें');
+  String get tabLogin => _('Log in', 'लॉग इन');
+  String get tabSignup => _('Create account', 'अकाउंट बनाएँ');
+  String get loginTitle => _('Welcome back', 'फिर से स्वागत है');
+  String get loginSub => _('Log in with your WhatsApp number or Google.', 'अपने WhatsApp नंबर या Google से लॉग इन करें।');
+  String get signupTitle => _('Create your account', 'अपना अकाउंट बनाएँ');
+  String get signupSub => _(
+    'We verify your WhatsApp number with a 6-digit code. It takes 30 seconds.',
+    'हम 6 अंकों के कोड से आपका WhatsApp नंबर जाँचते हैं। बस 30 सेकंड लगेंगे।',
+  );
+  String get signupNote => _('Your account is created only after the code is verified.', 'कोड सही होने के बाद ही आपका अकाउंट बनता है।');
+  String get googleSignup => _('Sign up with Google', 'Google से साइन अप करें');
+  String get newHere => _('New to AB Academy? ', 'AB अकादमी में नए हैं? ');
+  String get haveAccount => _('Already have an account? ', 'पहले से अकाउंट है? ');
+  String get noAccountForNumber => _(
+    'No account with this number yet. Tap "Create account" to make one.',
+    'इस नंबर से अभी कोई अकाउंट नहीं है। नया बनाने के लिए "अकाउंट बनाएँ" दबाएँ।',
+  );
   String get whatsappNumber => _('WhatsApp number', 'WhatsApp नंबर');
   String get whatsappLoginLead => _(
     "We'll send a 6-digit code to this number on WhatsApp. New here? Your account is made automatically.",
@@ -249,6 +266,11 @@ class S {
 
   // Complete your profile
   String get profileSetupTitle => _('Complete your profile', 'अपनी प्रोफ़ाइल पूरी करें');
+  String get aboutYou => _('About you', 'आपके बारे में');
+  String get whatsappVerifyHint =>
+      _('We send a 6-digit code on WhatsApp to verify your number.', 'नंबर जाँचने के लिए हम WhatsApp पर 6 अंकों का कोड भेजते हैं।');
+  String get stepSignedIn => _('Signed in', 'साइन इन हो गया');
+  String get stepProfile => _('Your profile', 'आपकी प्रोफ़ाइल');
   String get profileSetupLead => _(
     'This helps us show the right courses for you.',
     'इससे हम आपके लिए सही कोर्स दिखा पाएँगे।',

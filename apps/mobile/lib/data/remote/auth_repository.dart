@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show VoidCallback, debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart'
+    show VoidCallback, debugPrint, kDebugMode;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -34,10 +35,19 @@ abstract final class AuthRepo {
   }
 
   /// Step 1 of phone sign-in: send the six-digit code.
-  static Future<({bool ok, String? error})> sendOtp(String phone) async {
+  /// Sends the WhatsApp code. [createUser] false ("Log in") refuses numbers
+  /// with no account; true ("Create account") makes the account, but only once
+  /// the code is verified.
+  static Future<({bool ok, String? error})> sendOtp(
+    String phone, {
+    bool createUser = true,
+  }) async {
     if (!enabled) return (ok: true, error: null);
     try {
-      await Api.auth.signInWithOtp(phone: normalisePhone(phone));
+      await Api.auth.signInWithOtp(
+        phone: normalisePhone(phone),
+        shouldCreateUser: createUser,
+      );
       return (ok: true, error: null);
     } on AuthException catch (e) {
       return (ok: false, error: _otpMessage(e));
@@ -76,6 +86,9 @@ abstract final class AuthRepo {
       case 'over_sms_send_rate_limit':
       case 'over_request_rate_limit':
         return tx.otpWaitMinute;
+      case 'otp_disabled':
+      case 'signup_disabled':
+        return tx.noAccountForNumber;
       case 'phone_provider_disabled':
       case 'sms_send_failed':
         return e.message.isNotEmpty && e.code == 'sms_send_failed'
@@ -105,8 +118,9 @@ abstract final class AuthRepo {
   /// [onAccountChosen] runs once the student has picked an account and the
   /// sheet has closed, while the session is still being created, so the
   /// screen can show progress instead of looking stuck.
-  static Future<({bool ok, bool cancelled, String? error})>
-  signInWithGoogle({VoidCallback? onAccountChosen}) async {
+  static Future<({bool ok, bool cancelled, String? error})> signInWithGoogle({
+    VoidCallback? onAccountChosen,
+  }) async {
     if (!enabled) return (ok: true, cancelled: false, error: null);
 
     final rawNonce = _randomNonce();

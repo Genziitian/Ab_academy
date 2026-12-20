@@ -95,9 +95,13 @@ class OnboardingState {
     this.classLevel = 12,
     this.stream = 'Science',
     this.medium = 'Hindi',
+    this.signup = false,
   });
 
   final String phone;
+
+  /// True on "Create account": the code may make a new account.
+  final bool signup;
   final String otp;
   final int classLevel;
   final String stream;
@@ -111,8 +115,10 @@ class OnboardingState {
     int? classLevel,
     String? stream,
     String? medium,
+    bool? signup,
   }) {
     return OnboardingState(
+      signup: signup ?? this.signup,
       phone: phone ?? this.phone,
       otp: otp ?? this.otp,
       classLevel: classLevel ?? this.classLevel,
@@ -127,6 +133,8 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
   OnboardingState build() => const OnboardingState();
 
   void setPhone(String phone) => state = state.copyWith(phone: phone);
+
+  void setSignup(bool value) => state = state.copyWith(signup: value);
 
   void pressKey(String digit) {
     if (state.otp.length >= 6) return;

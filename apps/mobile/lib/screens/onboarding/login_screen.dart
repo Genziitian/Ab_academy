@@ -51,7 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() => setState(() {}));
+    _controller.addListener(() => setState(() => _phoneError = null));
     _focusNode.addListener(() => setState(() {}));
   }
 
@@ -90,6 +90,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// with a calm "Signing you in" view until Home opens.
   bool _enteringApp = false;
 
+  /// "Create account" tab: the code may make a new account. "Log in" refuses
+  /// numbers that have none.
+  bool _signup = false;
+
+  /// Shown under the number box (e.g. "No account with this number yet").
+  String? _phoneError;
+
   /// Shows the signing-in view, then loads the student and opens Home.
   /// Keeps the view up the whole time, so there is no idle login screen in
   /// between.
@@ -118,20 +125,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Future<void> _continue() async {
     if (!_canContinue || _busy) return;
 
-    ref.read(onboardingProvider.notifier).setPhone(_digits);
+    ref.read(onboardingProvider.notifier)
+      ..setPhone(_digits)
+      ..setSignup(_signup);
     setState(() => _busy = true);
 
     // Sends the real SMS when a backend is configured; a no-op otherwise, so
     // the OTP screen is still reachable on mock data.
-    final result = await AuthRepo.sendOtp(_digits);
+    final result = await AuthRepo.sendOtp(_digits, createUser: _signup);
 
     if (!mounted) return;
     setState(() => _busy = false);
 
     if (!result.ok) {
-      _snack(result.error ?? tx.otpSendFailed);
+      setState(() => _phoneError = result.error ?? tx.otpSendFailed);
       return;
     }
+    _focusNode.unfocus();
     context.push(Routes.otp);
   }
 
@@ -274,7 +284,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           animation: _intro,
                           from: 0.05,
                           to: 0.5,
-                          child: _LoginHero(ambient: _ambient),
+                          // Folds away while typing the number, so the
+                          // send button stays above the keyboard.
+                          child: AnimatedSize(
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                            child:
+                                _focusNode.hasFocus &&
+                                    MediaQuery.viewInsetsOf(context).bottom > 0
+                                ? const SizedBox(width: double.infinity)
+                                : _LoginHero(ambient: _ambient),
+                          ),
                         ),
                         const SizedBox(height: 26),
                         _Reveal(
@@ -284,9 +304,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(tx.loginWelcome, style: AppText.h2),
-                              const SizedBox(height: 6),
-                              Text(tx.loginLead, style: AppText.bodyLg),
+                              if (Env.phoneLogin) ...[
+                                _ModeTabs(
+                                  signup: _signup,
+                                  onChanged: (v) => setState(() {
+                                    _signup = v;
+                                    _phoneError = null;
+                                  }),
+                                ),
+                                const SizedBox(height: 22),
+                              ],
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                child: Column(
+                                  key: ValueKey(_signup),
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _signup ? tx.signupTitle : tx.loginTitle,
+                                      style: AppText.h2,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      _signup ? tx.signupSub : tx.loginSub,
+                                      style: AppText.bodyLg,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -314,24 +359,61 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               _GoogleButton(
                                 onPressed: _googleLogin,
                                 busy: _busy,
+                                label: _signup
+                                    ? tx.googleSignup
+                                    : tx.continueWithGoogle,
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Center(
-                          child: TextButton(
-                            onPressed: _busy ? null : _emailLogin,
-                            child: Text(
-                              tx.signInWithEmail,
-                              style: AppText.meta.copyWith(
-                                color: AppColors.textMuted,
-                                fontWeight: FontWeight.w500,
-                                decoration: TextDecoration.underline,
+                        if (!_signup)
+                          Center(
+                            child: TextButton(
+                              onPressed: _busy ? null : _emailLogin,
+                              child: Text(
+                                tx.signInWithEmail,
+                                style: AppText.meta.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontWeight: FontWeight.w500,
+                                  decoration: TextDecoration.underline,
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        if (Env.phoneLogin)
+                          Center(
+                            child: GestureDetector(
+                              onTap: () => setState(() => _signup = !_signup),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: AppText.meta,
+                                    children: [
+                                      TextSpan(
+                                        text: _signup
+                                            ? tx.haveAccount
+                                            : tx.newHere,
+                                      ),
+                                      TextSpan(
+                                        text: _signup
+                                            ? tx.tabLogin
+                                            : tx.tabSignup,
+                                        style: AppText.meta.copyWith(
+                                          color: AppColors.ink,
+                                          fontWeight: FontWeight.w600,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         if (kDebugMode) ...[
                           const SizedBox(height: 10),
                           SecondaryButton(
@@ -428,22 +510,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           children: [
             const Icon(
               LucideIcons.messageCircle,
-              size: 18,
+              size: 16,
               color: Color(0xFF1FA855),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Text(
-              tx.signInWithWhatsApp,
-              style: AppText.tabular(15, FontWeight.w600, color: AppColors.ink),
+              tx.whatsappNumber,
+              style: AppText.tabular(13, FontWeight.w500, color: AppColors.ink),
             ),
           ],
-        ),
-        const SizedBox(height: 4),
-        Text(tx.whatsappLoginLead, style: AppText.meta),
-        const SizedBox(height: 12),
-        Text(
-          tx.whatsappNumber,
-          style: AppText.tabular(13, FontWeight.w500, color: AppColors.ink),
         ),
         const SizedBox(height: 6),
         AnimatedContainer(
@@ -486,7 +561,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     keyboardType: TextInputType.phone,
                     maxLength: 11,
                     inputFormatters: [_PhoneFormatter()],
+                    textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _continue(),
+                    // Taps on other buttons must not shift the layout
+                    // mid-tap; the keyboard closes with Back or on send.
+                    onTapOutside: (_) {},
                     style: AppText.tabular(16, FontWeight.w400),
                     cursorColor: AppColors.primary,
                     decoration: InputDecoration(
@@ -506,13 +585,170 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ],
           ),
         ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          child: _phoneError == null
+              ? const SizedBox(width: double.infinity)
+              : Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.liveTint,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.dangerBorder),
+                  ),
+                  child: Text(
+                    _phoneError!,
+                    style: AppText.meta.copyWith(color: AppColors.liveInk),
+                  ),
+                ),
+        ),
         const SizedBox(height: 14),
-        PrimaryButton(
-          label: _busy ? tx.pleaseWait : tx.sendOtp,
+        _WhatsAppButton(
+          label: _busy ? tx.sending : tx.sendOtp,
+          busy: _busy,
           enabled: _canContinue && !_busy,
           onPressed: _continue,
         ),
+        if (_signup) ...[
+          const SizedBox(height: 8),
+          Text(
+            tx.signupNote,
+            textAlign: TextAlign.center,
+            style: AppText.metaSm,
+          ),
+        ],
       ],
+    );
+  }
+}
+
+/// "Log in | Create account" segmented control.
+class _ModeTabs extends StatelessWidget {
+  const _ModeTabs({required this.signup, required this.onChanged});
+
+  final bool signup;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tab(String label, bool value) {
+      final selected = signup == value;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onChanged(value);
+          },
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? AppColors.surface : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: selected
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 6,
+                        offset: Offset(0, 1),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Text(
+              label,
+              style: AppText.tabular(
+                15,
+                FontWeight.w600,
+                color: selected ? AppColors.ink : AppColors.textMuted,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(children: [tab(tx.tabLogin, false), tab(tx.tabSignup, true)]),
+    );
+  }
+}
+
+/// Green "Send code on WhatsApp" button.
+class _WhatsAppButton extends StatelessWidget {
+  const _WhatsAppButton({
+    required this.label,
+    required this.onPressed,
+    this.enabled = true,
+    this.busy = false,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool enabled;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 150),
+      opacity: enabled || busy ? 1 : 0.5,
+      child: Material(
+        color: const Color(0xFF168A45),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            height: 52,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (busy) ...[
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ] else ...[
+                  const Icon(
+                    LucideIcons.messageCircle,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Text(
+                  label,
+                  style: AppText.tabular(
+                    16,
+                    FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -630,7 +866,9 @@ class _SigningInView extends StatelessWidget {
 }
 
 class _GoogleButton extends StatelessWidget {
-  const _GoogleButton({required this.onPressed, this.busy = false});
+  const _GoogleButton({required this.onPressed, this.busy = false, this.label});
+
+  final String? label;
 
   final VoidCallback onPressed;
   final bool busy;
@@ -666,7 +904,7 @@ class _GoogleButton extends StatelessWidget {
                   ),
                 const SizedBox(width: 12),
                 Text(
-                  busy ? tx.signingIn : tx.continueWithGoogle,
+                  busy ? tx.signingIn : (label ?? tx.continueWithGoogle),
                   style: AppText.tabular(16, FontWeight.w500),
                 ),
               ],
