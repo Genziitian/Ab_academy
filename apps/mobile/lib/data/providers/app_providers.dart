@@ -50,6 +50,29 @@ class SessionNotifier extends Notifier<Student?> {
     }
   }
 
+  /// Shows a just-saved profile at once, without waiting for a reload.
+  void applyProfile({
+    required String fullName,
+    String? email,
+    required List<String> categoryIds,
+    int? classLevel,
+  }) {
+    final s = state ?? MockData.student;
+    state = Student(
+      fullName: fullName,
+      phone: s.phone,
+      classLevel: classLevel ?? s.classLevel,
+      board: s.board,
+      medium: s.medium,
+      stream: s.stream,
+      studentCode: s.studentCode,
+      email: (email != null && email.isNotEmpty) ? email : s.email,
+      verifiedPhone: s.verifiedPhone,
+      categoryIds: categoryIds,
+      needsProfile: false,
+    );
+  }
+
   Future<void> applySetup({
     int? classLevel,
     String? stream,

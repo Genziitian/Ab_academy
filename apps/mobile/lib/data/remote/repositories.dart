@@ -89,6 +89,7 @@ abstract final class Repo {
 
   /// Wakes the code sender up early so the first "Verify" tap is quick.
   static void warmLinkCode() {
+    if (!Api.isReady) return;
     Api.client.functions
         .invoke(
           'account-link',

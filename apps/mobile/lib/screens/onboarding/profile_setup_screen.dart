@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +44,15 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   String? get _signInEmail {
     final e = Api.currentUser?.email?.trim();
     return e == null || e.isEmpty ? null : e;
+  }
+
+  /// Class number (9–12) of the chosen class, for the instant update.
+  int? get _classLevel {
+    final all = ref.read(categoriesProvider).value ?? const <AppCategory>[];
+    for (final c in all) {
+      if (c.id == _classId) return c.classLevel;
+    }
+    return null;
   }
 
   @override
@@ -106,7 +117,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         });
         return;
       }
-      await ref.read(sessionProvider.notifier).refreshFromBackend();
+      // Show the saved profile straight away; reload from the server in the
+      // background instead of making the student wait for it.
+      final session = ref.read(sessionProvider.notifier);
+      session.applyProfile(
+        fullName: name,
+        email: _signInEmail == null ? email : null,
+        categoryIds: [_classId!, ..._tracks],
+        classLevel: _classLevel,
+      );
+      unawaited(session.refreshFromBackend());
       ref.invalidate(remoteCatalogProvider);
       ref.invalidate(remoteStudentProvider);
       if (!mounted) return;

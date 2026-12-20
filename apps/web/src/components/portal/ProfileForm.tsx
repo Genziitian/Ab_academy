@@ -257,7 +257,7 @@ function WhatsAppVerify() {
             {w.changeNumber}
           </button>
         </p>
-        <OtpInput value={code} onChange={setCode} onComplete={verify} disabled={busy} label={l.digit} />
+        <OtpInput value={code} onChange={setCode} disabled={busy} label={l.digit} />
         {state.error ? (
           <p role="alert" className="text-sm text-ab-danger">
             {state.error}

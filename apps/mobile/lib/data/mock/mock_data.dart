@@ -44,7 +44,7 @@ abstract final class MockData {
   ];
 
   /// Every crash course runs on the same plan length.
-  static const planDays = 60;
+  static const planDays = 30;
 
   static const _crashHighlights = [
     'Daily live classes with doubt solving',

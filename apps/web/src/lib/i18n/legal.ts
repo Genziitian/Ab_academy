@@ -18,7 +18,7 @@ const en: Record<LegalKey, LegalDoc> = {
     title: "Privacy policy",
     description: "What Akhand Bharat Academy collects, why, who it is shared with, and how to delete it.",
     intro:
-      "Akhand Bharat Academy runs the website abacademy.in and the Akhand Bharat Academy app. This policy explains what we collect, why, who we share it with, and the choices you have. We do not sell your data and we do not show ads.",
+      "Akhand Bharat Academy runs the website abacademy.in and the AB Academy app. This policy explains what we collect, why, who we share it with, and the choices you have. We do not sell your data and we do not show ads.",
     sections: [
       {
         heading: "What we collect",
@@ -95,7 +95,7 @@ const en: Record<LegalKey, LegalDoc> = {
     title: "Terms & conditions",
     description: "The rules for using Akhand Bharat Academy's website, app and courses.",
     intro:
-      "These terms apply when you use the Akhand Bharat Academy website or app, or buy a course. By creating an account you agree to them. If you are under 18, a parent or guardian must agree to them for you.",
+      "These terms apply when you use the Akhand Bharat Academy website or the AB Academy app, or buy a course. By creating an account you agree to them. If you are under 18, a parent or guardian must agree to them for you.",
     sections: [
       {
         heading: "Your account",
@@ -243,7 +243,7 @@ const hi: Record<LegalKey, LegalDoc> = {
     title: "गोपनीयता नीति",
     description: "अखंड भारत अकादमी क्या जानकारी लेती है, क्यों, किसके साथ साझा करती है और उसे कैसे हटाएँ।",
     intro:
-      "अखंड भारत अकादमी वेबसाइट abacademy.in और अखंड भारत अकादमी ऐप चलाती है। यह नीति बताती है कि हम क्या जानकारी लेते हैं, क्यों लेते हैं, किसके साथ साझा करते हैं और आपके पास क्या विकल्प हैं। हम आपका डेटा बेचते नहीं हैं और विज्ञापन नहीं दिखाते।",
+      "अखंड भारत अकादमी वेबसाइट abacademy.in और AB अकादमी ऐप चलाती है। यह नीति बताती है कि हम क्या जानकारी लेते हैं, क्यों लेते हैं, किसके साथ साझा करते हैं और आपके पास क्या विकल्प हैं। हम आपका डेटा बेचते नहीं हैं और विज्ञापन नहीं दिखाते।",
     sections: [
       {
         heading: "हम क्या जानकारी लेते हैं",

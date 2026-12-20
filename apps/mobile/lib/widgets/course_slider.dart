@@ -15,13 +15,22 @@ import 'common.dart';
 /// Auto-advancing course slider fed by `course_banners` (admin → App slider).
 /// Renders nothing when there are no live slides.
 class CourseSlider extends ConsumerWidget {
-  const CourseSlider({super.key, this.padding = EdgeInsets.zero});
+  const CourseSlider({
+    super.key,
+    this.padding = EdgeInsets.zero,
+    this.hideCourseIds = const {},
+  });
 
   final EdgeInsetsGeometry padding;
 
+  /// Slides that open one of these courses are left out (the free demo).
+  final Set<String> hideCourseIds;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final banners = ref.watch(bannersProvider).value ?? const <CourseBanner>[];
+    final banners = (ref.watch(bannersProvider).value ?? const <CourseBanner>[])
+        .where((b) => !hideCourseIds.contains(b.courseId))
+        .toList();
     if (banners.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: padding,

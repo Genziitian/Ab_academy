@@ -344,6 +344,20 @@ class S {
   String get continueLearning => _('CONTINUE LEARNING', 'पढ़ाई जारी रखें');
   String get coursesForYou => _('Courses for you', 'आपके लिए कोर्स');
   String get qaLiveDoubts => _('Live doubts', 'लाइव डाउट');
+  String get notEnrolledTitle =>
+      _("You haven't enrolled in any course yet", 'आपने अभी कोई कोर्स नहीं लिया है');
+  String get notEnrolledBody => _(
+    'Explore the Class 12 crash courses and start preparing today.',
+    'कक्षा 12 के क्रैश कोर्स देखें और आज ही तैयारी शुरू करें।',
+  );
+  String get exploreCourses => _('Explore courses', 'कोर्स देखें');
+  String get promo90Eyebrow => _('CLASS 12 CRASH COURSE', 'कक्षा 12 क्रैश कोर्स');
+  String get promo90Title =>
+      _('Last attempt to score 90%', '90% लाने का आख़िरी मौका');
+  String get promo90Sub => _(
+    'In the last 30 days: important topics, most important questions and a 30-day master plan.',
+    'आख़िरी 30 दिनों में: ज़रूरी टॉपिक, सबसे ज़रूरी प्रश्न और 30 दिन का मास्टर प्लान।',
+  );
   String get qaFreeNotes => _('Free notes', 'मुफ़्त नोट्स');
   String get qaMyCourses => _('My courses', 'मेरे कोर्स');
   String get qaSupport => _('Support', 'सहायता');

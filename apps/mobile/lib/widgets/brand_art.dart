@@ -27,21 +27,18 @@ String? courseArtwork(Course course) {
 
 class _Promo {
   const _Promo(this.asset, this.label, this.route);
-  final String asset;
+  /// Image asset; null draws the "score 90%" slide in code.
+  final String? asset;
   final String label;
   final String route;
 }
 
 List<_Promo> get _promos => [
+  _Promo(null, tx.promo90Title, Routes.store),
   _Promo(
     'assets/images/promo/batch.png',
     tx.promoBatch,
     Routes.store,
-  ),
-  _Promo(
-    'assets/images/promo/doubts.png',
-    tx.promoDoubts,
-    Routes.live,
   ),
   _Promo(
     'assets/images/promo/notes.png',
@@ -49,6 +46,98 @@ List<_Promo> get _promos => [
     Routes.notes,
   ),
 ];
+
+/// "Last attempt to score 90%" — the crash course pitch, drawn in code so it
+/// follows the app language.
+class _Score90Slide extends StatelessWidget {
+  const _Score90Slide();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1C1A17), Color(0xFF3A2416)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -18,
+            bottom: -34,
+            child: Text(
+              '90%',
+              style: TextStyle(
+                fontSize: 120,
+                fontWeight: FontWeight.w800,
+                height: 1,
+                color: AppColors.accent.withValues(alpha: 0.22),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tx.promo90Eyebrow,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    letterSpacing: 1.6,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFF0A97F),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tx.promo90Title,
+                  maxLines: 2,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: Text(
+                    tx.promo90Sub,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      height: 1.35,
+                      color: Color(0xFFE9E2DA),
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    tx.exploreCourses,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// The app's own feature banners: an auto-advancing, swipeable carousel.
 class PromoCarousel extends StatefulWidget {
@@ -117,7 +206,9 @@ class _PromoCarouselState extends State<PromoCarousel> {
                         : context.push(promo.route),
                     child: ClipRRect(
                       borderRadius: AppRadius.lg,
-                      child: Image.asset(promo.asset, fit: BoxFit.cover),
+                      child: promo.asset == null
+                          ? const _Score90Slide()
+                          : Image.asset(promo.asset!, fit: BoxFit.cover),
                     ),
                   ),
                 ),

@@ -155,7 +155,7 @@ export const en = {
     appTitle: "Your classroom fits in your pocket.",
     appLead:
       "Sign in with Google, watch recorded classes, join live doubt sessions and read notes — on the same account as the website.",
-    appAlt: "The Akhand Bharat Academy app home screen",
+    appAlt: "The AB Academy app home screen",
 
     aboutEyebrow: "About us",
     aboutTitle: "Built for Class 12 students.",
@@ -384,7 +384,7 @@ export const en = {
     newHere: "New to Akhand Bharat Academy?",
     haveAccount: "Already have an account?",
     emailLogin: "Log in with email and password",
-    pasteHint: "Tip: tap “Copy code” in WhatsApp, then paste it here.",
+    pasteHint: "Tip: tap “Copy code” in WhatsApp, paste it here, then tap Verify.",
     signupNote: "Your account is created only after the code is verified.",
     resendIn: (s: number) => `Send a new code in ${s}s`,
     resend: "Send a new code",
@@ -437,7 +437,7 @@ export const en = {
     verifying: "Verifying…",
     sending: "Sending…",
     codeSentTo: (phone: string) => `Code sent to ${phone} on WhatsApp.`,
-    pasteHint: "Tip: tap “Copy code” in WhatsApp, then paste it here.",
+    pasteHint: "Tip: tap “Copy code” in WhatsApp, paste it here, then tap Verify.",
     name: "Your name",
     namePh: "Full name",
     email: "Email",
@@ -481,7 +481,7 @@ export const en = {
       `Live doubt sessions with ${teacher}`,
       "Premium notes and the most important questions",
       "Subject summary for the last revision",
-      "On the website and the Akhand Bharat Academy app",
+      "On the website and the AB Academy app",
       `Access: ${validity}`,
     ],
     buyingAs: "Buying as",
@@ -592,7 +592,7 @@ export const en = {
     chapterSoon: "The lecture and practice session for this chapter are coming soon.",
 
     enrolledOnly: "This lecture is for students enrolled in the course.",
-    playsInApp: "This video plays in the Akhand Bharat Academy app.",
+    playsInApp: "This video plays in the AB Academy app.",
     uploading: "The video for this lecture is being uploaded. Check back soon.",
     lectureNotes: "Notes for this lecture",
     doubtPre: "Doubt about this lecture?",
@@ -603,7 +603,7 @@ export const en = {
     liveLead: "Doubt sessions with your teacher",
     liveEmptyStarted: "No live class scheduled yet.",
     liveEmptyStarts: (date: string) => `Classes start ${date}.`,
-    liveEmptyBody: "Ajit Sir's live sessions will be listed here with their date and time. Join them from the Akhand Bharat Academy app.",
+    liveEmptyBody: "Ajit Sir's live sessions will be listed here with their date and time. Join them from the AB Academy app.",
 
     notesLead: "Chapter notes",
     notesEmptyTitle: "Notes are coming soon",

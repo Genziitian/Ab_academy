@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useCallback, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { GoogleMark } from "@/components/icons";
 import { OtpInput, ResendTimer } from "@/components/OtpInput";
 import { Spinner, WhatsAppIcon } from "@/components/auth-bits";
@@ -51,10 +51,6 @@ export function LoginForm({ next, demo, initialMode = "login" }: { next: string;
     setCode("");
   };
 
-  const submitCode = useCallback(() => {
-    verifyForm.current?.requestSubmit();
-  }, []);
-
   return (
     <div className="ab-rise">
       {/* Tabs */}
@@ -93,7 +89,7 @@ export function LoginForm({ next, demo, initialMode = "login" }: { next: string;
           <form ref={verifyForm} action={verifyAction} className="mt-7">
             <input type="hidden" name="phone" value={phone} />
             <input type="hidden" name="next" value={next} />
-            <OtpInput value={code} onChange={setCode} onComplete={submitCode} name="token" disabled={verifying} label={l.digit} />
+            <OtpInput value={code} onChange={setCode} name="token" disabled={verifying} label={l.digit} />
             <ErrorNote message={sendState.error ?? verifyState.error} />
             <button type="submit" disabled={verifying || code.length !== 6} className={`mt-5 ${primaryButton}`}>
               {verifying ? <Spinner /> : null}

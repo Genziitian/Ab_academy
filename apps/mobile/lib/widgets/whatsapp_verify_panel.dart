@@ -125,7 +125,6 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
     if (digits.length < 6) return;
     _code.text = digits.substring(0, 6);
     setState(() {});
-    await _verify();
   }
 
   @override
@@ -279,7 +278,8 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
                     ],
                     onChanged: (v) {
                       setState(() {});
-                      if (v.length == 6) _verify();
+                      // The student taps "Verify" themselves.
+                      if (v.length == 6) _codeFocus.unfocus();
                     },
                     showCursor: false,
                   ),

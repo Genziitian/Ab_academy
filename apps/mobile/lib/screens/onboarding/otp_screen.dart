@@ -122,11 +122,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     _onCode(phone, code);
   }
 
-  /// Keeps the boxes in step and verifies as soon as all six digits are in.
+  /// Keeps the boxes in step. The student taps "Verify" themselves, and the
+  /// keyboard closes once all six digits are in so the button is in view.
   void _onCode(String phone, String value) {
     ref.read(onboardingProvider.notifier).setOtp(value);
     final digits = value.replaceAll(RegExp(r'\D'), '');
-    if (digits.length == 6) _verify(phone, digits);
+    if (digits.length == 6) FocusManager.instance.primaryFocus?.unfocus();
   }
 
   String get _countdownLabel {

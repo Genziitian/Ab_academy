@@ -16,12 +16,12 @@ import '../../widgets/brand_art.dart';
 import '../../widgets/common.dart';
 import '../../widgets/course_slider.dart';
 import '../../widgets/language_toggle.dart';
-import '../../widgets/plan_register.dart';
 import '../../widgets/ui_kit.dart';
 import '../../l10n/strings.dart';
 
-/// 06 · Home — greeting, continue learning, the 35-day plan, feature
-/// banners, quick actions, then every course top to bottom.
+/// 06 · Home — greeting, the student's course (or a nudge to explore),
+/// the banner slider, quick actions, then every paid course top to bottom.
+/// The free demo course is not shown here.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -32,8 +32,9 @@ class HomeScreen extends ConsumerWidget {
     // Supabase realtime on `notifications` (a timer on sample data).
     ref.watch(realtimeNotificationProvider);
     final firstName = student.fullName.split(' ').first;
-    final hasAdminSlides =
-        (ref.watch(bannersProvider).value ?? const []).isNotEmpty;
+    final freeIds = _freeCourseIds(ref);
+    final hasAdminSlides = (ref.watch(bannersProvider).value ?? const [])
+        .any((b) => !freeIds.contains(b.courseId));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -90,12 +91,13 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 22),
               const _ContinueCard(),
-              const PlanRegister(),
-              const SizedBox(height: 24),
               // Admin-managed slider (App slider in the console) when it has
               // slides; the app's own feature banners otherwise.
               if (hasAdminSlides)
-                const CourseSlider(padding: EdgeInsets.only(bottom: 26))
+                CourseSlider(
+                  padding: const EdgeInsets.only(bottom: 26),
+                  hideCourseIds: freeIds,
+                )
               else ...[
                 const PromoCarousel(),
                 const SizedBox(height: 26),
@@ -127,6 +129,15 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
+  static Set<String> _freeCourseIds(WidgetRef ref) {
+    final catalog = ref.watch(remoteCatalogProvider(null)).value ?? const <Course>[];
+    final mine = ref.watch(remoteMyCoursesProvider).value ?? const <Course>[];
+    return {
+      for (final c in [...catalog, ...mine])
+        if (c.priceInr == 0) c.id,
+    };
+  }
+
   static String _greeting() {
     final hour = DateTime.now().hour;
     if (hour < 12) return tx.goodMorning;
@@ -141,8 +152,11 @@ class _ContinueCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mine = ref.watch(remoteMyCoursesProvider).value ?? const <Course>[];
-    if (mine.isEmpty) return const SizedBox.shrink();
+    final async = ref.watch(remoteMyCoursesProvider);
+    if (!async.hasValue) return const SizedBox.shrink();
+    // The free demo doesn't count as an enrolment.
+    final mine = async.value!.where((c) => c.priceInr > 0).toList();
+    if (mine.isEmpty) return const _ExploreCard();
     final course = mine.first;
     final progress = course.progressPercent.clamp(0, 100);
     return Padding(
@@ -232,6 +246,66 @@ class _ContinueCard extends ConsumerWidget {
   }
 }
 
+/// Shown instead of "Continue learning" until the student buys a course.
+class _ExploreCard extends StatelessWidget {
+  const _ExploreCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Material(
+        color: AppColors.primaryDeep,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.go(Routes.store),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(LucideIcons.graduationCap, color: AppColors.surface, size: 26),
+                const SizedBox(height: 12),
+                Text(
+                  tx.notEnrolledTitle,
+                  style: AppText.serif(23, color: AppColors.surface, height: 1.15),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  tx.notEnrolledBody,
+                  style: AppText.tabular(14, FontWeight.w400, color: AppColors.textOnDark)
+                      .copyWith(height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  height: 42,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        tx.exploreCourses,
+                        style: AppText.tabular(14.5, FontWeight.w600, color: AppColors.ink),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(LucideIcons.arrowRight, size: 16, color: AppColors.ink),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Four shortcuts to what students open most.
 class _QuickActions extends StatelessWidget {
   const _QuickActions();
@@ -239,7 +313,7 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (LucideIcons.messageCircle, tx.qaLiveDoubts, AppColors.accent, Routes.live),
+      (LucideIcons.download, tx.downloads, AppColors.accent, Routes.downloads),
       (LucideIcons.fileText, tx.qaFreeNotes, AppColors.teal, Routes.notes),
       (LucideIcons.bookOpen, tx.qaMyCourses, AppColors.violet, Routes.myCourses),
       (LucideIcons.headphones, tx.qaSupport, AppColors.primary, Routes.tickets),
@@ -418,8 +492,12 @@ class _HomeCourses extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final catalog = ref.watch(remoteCatalogProvider(null)).value;
-    final mine = ref.watch(remoteMyCoursesProvider).value ?? const <Course>[];
+    final all = ref.watch(remoteCatalogProvider(null)).value;
+    // The free demo course is not shown on Home.
+    final catalog = all?.where((c) => c.priceInr > 0).toList();
+    final mine = (ref.watch(remoteMyCoursesProvider).value ?? const <Course>[])
+        .where((c) => c.priceInr > 0)
+        .toList();
     if (catalog == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
