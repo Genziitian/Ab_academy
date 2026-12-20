@@ -158,10 +158,10 @@ class S {
     'Join live doubt sessions with Ajit Sir, or watch every lecture again whenever you need it.',
     'अजीत सर के लाइव डाउट सेशन में जुड़ें, या कोई भी लेक्चर जब चाहें दोबारा देखें।',
   );
-  String get introNotesTitle => _('Notes, practice & doubt support', 'नोट्स, अभ्यास और डाउट सहायता');
+  String get introNotesTitle => _('Premium notes & important questions', 'प्रीमियम नोट्स और ज़रूरी सवाल');
   String get introNotesBody => _(
-    'Chapter notes, exam-style practice and answers to your doubts — all in one app.',
-    'अध्याय के नोट्स, परीक्षा जैसा अभ्यास और आपके डाउट के जवाब — सब एक ऐप में।',
+    'Premium notes, the most important questions, a subject summary and answers to your doubts — all in one app.',
+    'प्रीमियम नोट्स, सबसे ज़रूरी सवाल, विषय का सारांश और आपके डाउट के जवाब — सब एक ऐप में।',
   );
   String get skip => _('Skip', 'छोड़ें');
   String get tagline => _('LEARN  •  PRACTISE  •  REVISE', 'सीखें  •  अभ्यास  •  दोहराएँ');
@@ -171,7 +171,7 @@ class S {
   String get loginLead =>
       _('Sign in to watch lectures, ask doubts and read notes.', 'लेक्चर देखने, डाउट पूछने और नोट्स पढ़ने के लिए साइन इन करें।');
   String get loginPanelEyebrow => _('CLASS 12 CRASH COURSE', 'कक्षा 12 क्रैश कोर्स');
-  String get loginPanelTitle => _('Your 60-day study plan.', 'आपका 60 दिनों का पढ़ाई प्लान।');
+  String get loginPanelTitle => _('Your 35-day study plan.', 'आपका 35 दिनों का पढ़ाई प्लान।');
   String get loginPanelPoint => _('Recorded classes + live doubts', 'रिकॉर्डेड क्लास + लाइव डाउट');
   String get loginPhotoAlt => _('Two students learning with AB Academy', 'AB अकादमी से पढ़ते दो छात्र');
   String get signInWithEmail => _('Sign in with email', 'ईमेल से साइन इन करें');
@@ -179,6 +179,7 @@ class S {
       _('For accounts created by AB Academy. Students, please use Google.', 'AB अकादमी द्वारा बनाए गए अकाउंट के लिए। छात्र कृपया Google इस्तेमाल करें।');
   String get signIn => _('Sign in', 'साइन इन');
   String get signingIn => _('Signing in…', 'साइन इन हो रहा है…');
+  String get gettingReady => _('Getting your courses ready', 'आपके कोर्स तैयार हो रहे हैं');
   String get continueWithGoogle => _('Continue with Google', 'Google से जारी रखें');
   String get signInWithMobile => _('Sign in with mobile number', 'मोबाइल नंबर से साइन इन');
   String get signInWithMobileSoon =>
@@ -255,13 +256,13 @@ class S {
   String get qaFreeNotes => _('Free notes', 'मुफ़्त नोट्स');
   String get qaMyCourses => _('My courses', 'मेरे कोर्स');
   String get qaSupport => _('Support', 'सहायता');
-  String get planTitle => _('Your 60-day plan', 'आपकी 60 दिन की योजना');
+  String get planTitle => _('Your 35-day plan', 'आपकी 35 दिन की योजना');
   String planStartsIn(int n) => n == 1 ? _('Starts tomorrow', 'कल से शुरू') : _('Starts in $n days', '$n दिन में शुरू');
-  String planDayOf(int d) => _('Day $d of 60', '60 में से दिन $d');
+  String planDayOf(int d) => _('Day $d of 35', '35 में से दिन $d');
   String get planDone => _('Plan complete', 'योजना पूरी');
   List<String> get planPhases => hindi ? const ['कॉन्सेप्ट', 'अभ्यास', 'रिवीज़न'] : const ['Concepts', 'Practice', 'Revision'];
   List<String> get planPhaseDays =>
-      hindi ? const ['दिन 1–20', 'दिन 21–40', 'दिन 41–60'] : const ['Days 1–20', 'Days 21–40', 'Days 41–60'];
+      hindi ? const ['दिन 1–15', 'दिन 16–25', 'दिन 26–35'] : const ['Days 1–15', 'Days 16–25', 'Days 26–35'];
   String get planClassesStart => _('Classes start', 'क्लास शुरू');
   String get planBoardExam => _('Course target date', 'कोर्स का लक्ष्य दिनांक');
   String planDaysLeft(int n) => _('$n days left', '$n दिन बाकी');
@@ -661,7 +662,8 @@ class S {
   String get oneTeacherThree => _('One teacher. Three subjects.', 'एक शिक्षक। तीन विषय।');
   String get wwdPcm => _('Class 12 PCM crash courses', 'कक्षा 12 PCM क्रैश कोर्स');
   String get wwdPcmBody =>
-      _('Physics, Chemistry and Maths for Class 12, chapter by chapter.', 'कक्षा 12 के लिए भौतिकी, रसायन और गणित — अध्याय दर अध्याय।');
+      _('Physics, Chemistry and Maths for Class 12. Classes from 25 December, 35 days, with premium notes, the most important questions and a subject summary.',
+        'कक्षा 12 के लिए भौतिकी, रसायन और गणित। 25 दिसंबर से क्लास, 35 दिन, प्रीमियम नोट्स, सबसे ज़रूरी सवाल और विषय के सारांश के साथ।');
   String get wwdRecorded => _('Recorded classes, live doubts', 'रिकॉर्डेड क्लास, लाइव डाउट');
   String get wwdRecordedBody => _(
     'Ajit Sir records every class and takes every live doubt session himself.',

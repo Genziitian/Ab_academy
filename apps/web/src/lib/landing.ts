@@ -2,11 +2,11 @@
 // database (Admin → Courses), everything else on the landing page lives below.
 
 /** Classes start on this day. Shown in the announcement bar and hero. */
-export const BATCH_START = new Date("2026-11-16T00:00:00+05:30");
-export const BATCH_START_LABEL = "16 November";
+export const BATCH_START = new Date("2026-12-25T00:00:00+05:30");
+export const BATCH_START_LABEL = "25 December";
 
-/** Course target date for the 60-day plan. */
-export const EXAM_DATE = new Date("2027-02-01T09:30:00+05:30");
+/** Course target date: the last day of the 35-day plan (25 Dec + 34 days). */
+export const EXAM_DATE = new Date("2027-01-28T09:30:00+05:30");
 
 export const TEACHER = {
   name: "Ajit Sir",
@@ -87,13 +87,13 @@ export function subjectKey(subject: string): SubjectKey | null {
 export const FEATURES = [
   ["Recorded classes", "Every chapter as a recorded class. Pause, rewind and rewatch as often as you need."],
   ["Live doubt sessions", "Bring your questions to live sessions with Ajit Sir and get them solved on the spot."],
-  ["Chapter notes", "A notes PDF for every chapter, readable on the website and in the app."],
-  ["Exam-style tests", "Practice questions in exam style so the exam has no surprises."],
+  ["Premium notes + subject summary", "Premium notes for every chapter, and the whole subject summed up for the last revision."],
+  ["Most important questions", "What is asked most in the exam, chapter by chapter."],
 ] as const;
 
 export const FAQS = [
   ["Is it in Hindi or Hinglish?", "You choose. Every course is taught in Hindi or in Hinglish (Hindi with English terms) — pick your language when you enroll."],
-  ["When do classes start?", "Monday, 16 November 2026. Enrol before then and the first classes are waiting in your account on day one."],
+  ["When do classes start?", "Friday, 25 December 2026. Enrol before then and the first classes are waiting in your account on day one."],
   ["Are classes live or recorded?", "Classes are recorded so you can watch at your own time and rewatch anytime. Doubts are solved live in regular doubt sessions."],
   ["Where do I ask doubts?", "Under each lecture. Your question goes to the teacher’s doubt queue and you get a notification when it is answered."],
   ["How do I pay?", "UPI, cards or netbanking through Razorpay. The course unlocks on your account as soon as payment goes through."],

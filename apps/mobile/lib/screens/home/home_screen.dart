@@ -20,7 +20,7 @@ import '../../widgets/plan_register.dart';
 import '../../widgets/ui_kit.dart';
 import '../../l10n/strings.dart';
 
-/// 06 · Home — greeting, continue learning, the 60-day plan, feature
+/// 06 · Home — greeting, continue learning, the 35-day plan, feature
 /// banners, quick actions, then every course top to bottom.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});

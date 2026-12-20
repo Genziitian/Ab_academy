@@ -59,8 +59,8 @@ export type Course = {
   bestseller?: boolean;
 };
 
-/** Every crash course runs on the same 60-day study plan. */
-export const CRASH_COURSE_DAYS = 60;
+/** Every crash course runs on the same 35-day study plan (from 25 December). */
+export const CRASH_COURSE_DAYS = 35;
 
 export const classes = [
   {
@@ -111,7 +111,7 @@ export const courseFaqs = [
   },
   {
     q: "Do I get notes and syllabus PDFs?",
-    a: "Yes. Enrolled students get chapter notes and syllabus PDFs from the course classroom.",
+    a: "Yes. Enrolled students get premium notes, the most important questions and a subject summary in the course classroom.",
   },
 ];
 
@@ -121,20 +121,20 @@ const standardDeliverables = (lectures: number, subjects: string) => [
     body: `Every chapter of ${subjects}, recorded so you can learn at your own pace.`,
   },
   {
-    title: "60-day study plan",
-    body: "Chapter-by-chapter flow with weekly revision checkpoints.",
+    title: "35-day study plan",
+    body: "Classes from 25 December, chapter by chapter, with revision built in.",
   },
   {
-    title: "Practice & OMR-style drills",
-    body: "Question banks and practice sets to build exam speed and accuracy.",
+    title: "Premium notes",
+    body: `Premium notes PDF for every ${subjects} chapter.`,
   },
   {
-    title: "Hand-crafted notes",
-    body: "PDF notes and important questions for quick revision before exams.",
+    title: "Most important questions",
+    body: "What is asked most in the exam, chapter by chapter.",
   },
   {
-    title: "Past paper discussions",
-    body: "Walkthroughs of previous patterns so students know what examiners expect.",
+    title: "Subject summary",
+    body: `The whole of ${subjects} summed up in a few pages, for the last revision.`,
   },
   {
     title: "Doubt-clearing support",
@@ -181,12 +181,13 @@ export const courses: Course[] = [
     tagline: "14 chapters · Chapter by chapter",
     thumbnailHue: 20,
     description:
-      "Every Class 12 Physics chapter as a recorded class, with live doubt sessions, chapter notes and exam-style questions.",
+      "Every Class 12 Physics chapter as a recorded class, with live doubt sessions, premium notes, the most important questions and a subject summary.",
     highlights: [
       "Recorded class for every chapter",
       "Live doubt sessions with Ajit Sir",
-      "Chapter notes PDF",
-      "Exam-style questions",
+      "Premium notes",
+      "Most important questions",
+      "Subject summary",
     ],
     deliverables: standardDeliverables(14, "Physics"),
     curriculum: crashCurriculum("Physics"),
@@ -209,12 +210,13 @@ export const courses: Course[] = [
     tagline: "3 chapters · Chapter by chapter",
     thumbnailHue: 150,
     description:
-      "Class 12 Physical Chemistry (Solutions, Electrochemistry, Chemical Kinetics) as recorded classes, with live doubt sessions, chapter notes and exam-style questions.",
+      "Class 12 Physical Chemistry (Solutions, Electrochemistry, Chemical Kinetics) as recorded classes, with live doubt sessions, premium notes, the most important questions and a subject summary.",
     highlights: [
       "Recorded class for every chapter",
       "Live doubt sessions with Ajit Sir",
-      "Chapter notes PDF",
-      "Exam-style questions",
+      "Premium notes",
+      "Most important questions",
+      "Subject summary",
     ],
     deliverables: standardDeliverables(3, "Physical Chemistry"),
     curriculum: crashCurriculum("Chemistry"),
@@ -237,12 +239,13 @@ export const courses: Course[] = [
     tagline: "13 chapters · Chapter by chapter",
     thumbnailHue: 270,
     description:
-      "Every Class 12 Maths chapter as a recorded class, with live doubt sessions, chapter notes and exam-style questions.",
+      "Every Class 12 Maths chapter as a recorded class, with live doubt sessions, premium notes, the most important questions and a subject summary.",
     highlights: [
       "Recorded class for every chapter",
       "Live doubt sessions with Ajit Sir",
-      "Chapter notes PDF",
-      "Exam-style questions",
+      "Premium notes",
+      "Most important questions",
+      "Subject summary",
     ],
     deliverables: standardDeliverables(13, "Maths"),
     curriculum: crashCurriculum("Maths"),

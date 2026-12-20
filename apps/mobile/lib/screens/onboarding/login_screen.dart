@@ -86,6 +86,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   bool _busy = false;
 
+  /// An account is chosen and the session is being set up: covers the screen
+  /// with a calm "Signing you in" view until Home opens.
+  bool _enteringApp = false;
+
+  /// Shows the signing-in view, then loads the student and opens Home.
+  /// Keeps the view up the whole time, so there is no idle login screen in
+  /// between.
+  Future<void> _enterApp() async {
+    if (mounted && !_enteringApp) setState(() => _enteringApp = true);
+    await ref.read(sessionProvider.notifier).signIn();
+    if (!mounted) return;
+    context.go(Routes.home);
+  }
+
+  void _showSigningIn() {
+    if (mounted) setState(() => _enteringApp = true);
+  }
+
   /// Waits for the session a browser sign-in brings back.
   StreamSubscription<AuthState>? _browserSignIn;
 
@@ -127,16 +145,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     final result = await AuthRepo.quickLogin();
     if (!mounted) return;
-    setState(() => _busy = false);
 
     if (!result.ok) {
+      setState(() => _busy = false);
       _snack(result.error ?? tx.quickLoginFailed);
       return;
     }
-
-    await ref.read(sessionProvider.notifier).signIn();
-    if (!mounted) return;
-    context.go(Routes.home);
+    await _enterApp();
   }
 
   /// Google sign-in in an in-app account sheet; returns with a session or
@@ -145,11 +160,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     if (_busy) return;
     setState(() => _busy = true);
 
-    final result = await AuthRepo.signInWithGoogle();
+    final result = await AuthRepo.signInWithGoogle(
+      onAccountChosen: _showSigningIn,
+    );
     if (!mounted) return;
-    setState(() => _busy = false);
 
     if (!result.ok) {
+      setState(() {
+        _busy = false;
+        _enteringApp = false;
+      });
       // Google also reports some setup failures as a cancellation, so say
       // something either way rather than leaving the button doing nothing.
       final reason = result.error?.trim() ?? '';
@@ -162,10 +182,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       );
       return;
     }
-
-    await ref.read(sessionProvider.notifier).signIn();
-    if (!mounted) return;
-    context.go(Routes.home);
+    await _enterApp();
   }
 
   /// Says why the in-app sheet failed and offers the browser instead.
@@ -192,8 +209,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       await _browserSignIn?.cancel();
       _browserSignIn = null;
       if (!mounted) return;
-      await ref.read(sessionProvider.notifier).signIn();
-      if (mounted) context.go(Routes.home);
+      await _enterApp();
     }, onError: (_) => _snack(tx.googleFailed));
     if (!await AuthRepo.openGoogleInBrowser()) _snack(tx.googleFailed);
   }
@@ -215,15 +231,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     setState(() => _busy = true);
     final result = await AuthRepo.signInWithEmail(creds.$1, creds.$2);
     if (!mounted) return;
-    setState(() => _busy = false);
 
     if (!result.ok) {
+      setState(() => _busy = false);
       _snack(result.error ?? tx.signInFailed);
       return;
     }
-    await ref.read(sessionProvider.notifier).signIn();
-    if (!mounted) return;
-    context.go(Routes.home);
+    await _enterApp();
   }
 
   @override
@@ -365,6 +379,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                 ),
               ],
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: !_enteringApp,
+              child: AnimatedOpacity(
+                opacity: _enteringApp ? 1 : 0,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                child: const _SigningInView(),
+              ),
             ),
           ),
         ],
@@ -542,6 +567,40 @@ class _EmailSheetState extends State<_EmailSheet> {
           const SizedBox(height: 20),
           PrimaryButton(label: tx.signIn, enabled: _ready, onPressed: _submit),
         ],
+      ),
+    );
+  }
+}
+
+/// Full-screen "Signing you in" view, shown from the moment an account is
+/// chosen until Home opens.
+class _SigningInView extends StatelessWidget {
+  const _SigningInView();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.background,
+      child: Center(
+        child: Semantics(
+          liveRegion: true,
+          label: tx.signingIn,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AcademyMark(size: 72),
+              const SizedBox(height: 28),
+              const SizedBox.square(
+                dimension: 26,
+                child: CircularProgressIndicator(strokeWidth: 2.4),
+              ),
+              const SizedBox(height: 20),
+              Text(tx.signingIn, style: AppText.h2),
+              const SizedBox(height: 6),
+              Text(tx.gettingReady, style: AppText.bodyLg),
+            ],
+          ),
+        ),
       ),
     );
   }

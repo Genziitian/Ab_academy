@@ -57,7 +57,7 @@ export default async function HomePage() {
 
   return (
     <div className="overflow-x-clip">
-      {/* Hero: one line of promise on the left, the 60-day plan on the right. */}
+      {/* Hero: one line of promise on the left, the 35-day plan on the right. */}
       <section className={`${container} grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1fr_1fr] lg:gap-16 lg:pb-24 lg:pt-24`}>
         <div>
           <Eyebrow>{h.eyebrow}</Eyebrow>

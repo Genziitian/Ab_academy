@@ -34,7 +34,8 @@ class SessionNotifier extends Notifier<Student?> {
     }
     await refreshFromBackend();
     // Attach this device's push token to the student who just signed in.
-    await PushService.claimTokenForCurrentUser();
+    // Not awaited: Home should not wait on it.
+    unawaited(PushService.claimTokenForCurrentUser());
     unawaited(PlayStore.sync());
   }
 

@@ -5,8 +5,8 @@ import '../l10n/strings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-/// The 60-day board plan as a register: three 20-day phases (concepts,
-/// practice, revision), one cell per day, filled up to today. Real dates
+/// The 35-day plan as a register: three phases of 15, 10 and 10 days
+/// (concepts, practice, revision), one cell per day, filled up to today. Real dates
 /// only — it never claims to know a student's attendance. Same design as the
 /// plan on abacademy.in.
 class PlanRegister extends StatelessWidget {
@@ -15,14 +15,16 @@ class PlanRegister extends StatelessWidget {
   /// For previews and tests; defaults to the device clock.
   final DateTime? now;
 
-  static const _phases = 3;
+  /// Days in each phase; they add up to [Academy.planDays].
+  static const _phaseDays = [15, 10, 10];
+  static const _cols = 5, _gap = 4.0;
 
   @override
   Widget build(BuildContext context) {
     final today = now ?? DateTime.now();
     final start = Academy.batchStart;
     final total = Academy.planDays;
-    final perPhase = total ~/ _phases;
+    final maxRows = (_phaseDays.reduce((a, b) => a > b ? a : b) / _cols).ceil();
 
     int daysBetween(DateTime a, DateTime b) =>
         DateTime(b.year, b.month, b.day).difference(DateTime(a.year, a.month, a.day)).inDays;
@@ -78,23 +80,31 @@ class PlanRegister extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (var phase = 0; phase < _phases; phase++) ...[
+                      for (var phase = 0; phase < _phaseDays.length; phase++) ...[
                         if (phase > 0) const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              GridView.count(
-                                crossAxisCount: 5,
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                mainAxisSpacing: 4,
-                                crossAxisSpacing: 4,
-                                padding: EdgeInsets.zero,
-                                children: [
-                                  for (var i = 0; i < perPhase; i++)
-                                    _Cell(state: _cellState(phase * perPhase + i + 1, day)),
-                                ],
+                              // Same height for every phase, so the labels line up.
+                              LayoutBuilder(
+                                builder: (_, box) {
+                                  final cell = (box.maxWidth - _gap * (_cols - 1)) / _cols;
+                                  return SizedBox(
+                                    height: maxRows * cell + (maxRows - 1) * _gap,
+                                    child: GridView.count(
+                                      crossAxisCount: _cols,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      mainAxisSpacing: _gap,
+                                      crossAxisSpacing: _gap,
+                                      padding: EdgeInsets.zero,
+                                      children: [
+                                        for (var i = 0; i < _phaseDays[phase]; i++)
+                                          _Cell(state: _cellState(_phaseStart(phase) + i + 1, day)),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                               const SizedBox(height: 10),
                               Text(tx.planPhases[phase], style: AppText.tabular(13, FontWeight.w500)),
@@ -132,6 +142,10 @@ class PlanRegister extends StatelessWidget {
       ),
     );
   }
+
+  /// Days before [phase] starts.
+  static int _phaseStart(int phase) =>
+      _phaseDays.take(phase).fold(0, (a, b) => a + b);
 
   static _CellState _cellState(int cellDay, int today) {
     if (cellDay < today) return _CellState.done;

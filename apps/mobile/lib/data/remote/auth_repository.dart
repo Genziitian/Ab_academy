@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show VoidCallback, debugPrint, kDebugMode;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -81,8 +81,12 @@ abstract final class AuthRepo {
   ///
   /// `cancelled` is true when Google reports a cancellation; `error` then
   /// carries Google's reason when it gave one (often a setup problem).
+  ///
+  /// [onAccountChosen] runs once the student has picked an account and the
+  /// sheet has closed, while the session is still being created, so the
+  /// screen can show progress instead of looking stuck.
   static Future<({bool ok, bool cancelled, String? error})>
-  signInWithGoogle() async {
+  signInWithGoogle({VoidCallback? onAccountChosen}) async {
     if (!enabled) return (ok: true, cancelled: false, error: null);
 
     final rawNonce = _randomNonce();
@@ -99,6 +103,7 @@ abstract final class AuthRepo {
       _googleReady = true;
 
       final account = await google.authenticate();
+      onAccountChosen?.call();
       final idToken = account.authentication.idToken;
       if (idToken == null) {
         return (

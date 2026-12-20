@@ -88,9 +88,11 @@ Class 12 Physics, Chemistry and Maths — planned chapter by chapter. AB Academy
 
 WHAT YOU GET
 • Recorded lecture for every chapter — watch at your own pace, as many times as you need
-• A practice session for every chapter with exam-style questions written by our teachers
+• Classes start 25 December — a 35-day plan, chapter by chapter
+• Premium notes for every chapter
+• The most important questions — what is asked most in the exam
+• A subject summary for the last revision
 • Live doubt classes with Ajit Sir
-• Chapter notes that open right inside the lecture
 • A free demo course to try the classroom before you start
 
 COURSES

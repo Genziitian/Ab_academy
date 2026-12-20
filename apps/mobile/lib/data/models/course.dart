@@ -166,7 +166,7 @@ class Course {
   /// gradient in [thumbnailHue].
   final String? thumbnailUrl;
 
-  /// Day of the 60-day plan the student is on, for enrolled crash courses.
+  /// Day of the 35-day plan the student is on, for enrolled crash courses.
   final int? planDay;
 
   int get discountPercent =>

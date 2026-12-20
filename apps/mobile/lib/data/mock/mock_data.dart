@@ -74,7 +74,7 @@ abstract final class MockData {
     priceInr: 2499,
     originalPriceInr: 4999,
     description:
-        'Complete Class 12 Science revision in 60 days with live classes, chapter '
+        'Complete Class 12 Science revision in 35 days with live classes, chapter '
         'recordings, notes and exam-style tests.',
     nextUpLabel: 'Next: Physics • Electric Charges',
     lessonsCount: 120,
@@ -265,7 +265,7 @@ abstract final class MockData {
     CourseBanner(
       id: 'b1',
       title: 'Class 12 Science Crash Course',
-      subtitle: 'Finish the syllabus in 60 days · 50% off',
+      subtitle: 'Finish the syllabus in 35 days · 50% off',
       courseId: 'class-12-science-crash-course-2027',
       ctaLabel: 'Enroll now',
       hue: 214,

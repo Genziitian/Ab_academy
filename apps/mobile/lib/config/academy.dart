@@ -21,11 +21,11 @@ abstract final class Academy {
     (name: 'Sriram', role: 'Co-founder & Developer', photo: null as String?),
   ];
 
-  /// The 60-day plan: classes start, and the course target date.
+  /// The 35-day plan: classes start, and the course target date (its last day).
   /// Kept in step with BATCH_START / EXAM_DATE in apps/web/src/lib/landing.ts.
-  static final batchStart = DateTime(2026, 11, 16);
-  static final examDate = DateTime(2027, 2, 1, 9, 30);
-  static const planDays = 60;
+  static final batchStart = DateTime(2026, 12, 25);
+  static final examDate = DateTime(2027, 1, 28, 9, 30);
+  static const planDays = 35;
 
   /// Date shown on the policy pages; matches LEGAL_UPDATED on the website.
   static const policiesUpdated = '3 November 2026';

@@ -5,8 +5,9 @@ import type { Dict } from "@/lib/i18n/dictionaries";
 
 const DAY = 864e5;
 const PLAN_DAYS = CRASH_COURSE_DAYS;
-const PHASES = 3;
-const PHASE = PLAN_DAYS / PHASES;
+/** Days in each phase (concepts, practice, revision); they add up to PLAN_DAYS. */
+const PHASE_DAYS = [15, 10, 10];
+const PHASE_FIRST = PHASE_DAYS.map((_, i) => PHASE_DAYS.slice(0, i).reduce((a, b) => a + b, 0));
 
 /** Where today falls in the plan: 0 before it starts, PLAN_DAYS + 1 after it ends. */
 export function planDay(start: Date, now: number) {
@@ -71,17 +72,17 @@ export function PlanRegister({
 
       <div className={`flex flex-1 flex-col rounded-[16px] border border-ab-rule bg-ab-panel ${hero ? "p-5 sm:p-7" : "p-4 sm:p-6"}`}>
         <div role="img" aria-label={`${title ?? p.title}: ${summary}`} className="grid grid-cols-3 gap-4 sm:gap-6">
-          {Array.from({ length: PHASES }, (_, phase) => (
-            <div key={phase}>
+          {PHASE_DAYS.map((length, phase) => (
+            <div key={phase} className="flex flex-col">
               <div className="grid grid-cols-5 gap-[5px] sm:gap-1.5">
-                {Array.from({ length: PHASE }, (_, i) => {
-                  const d = phase * PHASE + i + 1;
+                {Array.from({ length }, (_, i) => {
+                  const d = PHASE_FIRST[phase] + i + 1;
                   const cls =
                     d < day ? "bg-ab-ink" : d === day ? "bg-ab-accent ring-2 ring-ab-accent/25" : "border border-ab-rule bg-ab-canvas";
                   return <span key={d} className={`aspect-square rounded-[3px] ${cls}`} />;
                 })}
               </div>
-              <p className={`mt-3 font-medium text-ab-ink ${compact ? "text-[13px]" : "text-sm"}`}>{p.phases[phase]}</p>
+              <p className={`mt-auto pt-3 font-medium text-ab-ink ${compact ? "text-[13px]" : "text-sm"}`}>{p.phases[phase]}</p>
               <p className="ab-num mt-0.5 text-[11px] text-ab-ink-3 sm:text-xs">{p.phaseDays[phase]}</p>
             </div>
           ))}
