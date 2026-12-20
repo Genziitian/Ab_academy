@@ -6,7 +6,7 @@
 import "server-only";
 import { cache } from "react";
 import { courseArt } from "@/lib/courses";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServerClient, getSessionUser } from "@/lib/supabase/server";
 
 export type MyCourse = {
   id: string;
@@ -50,10 +50,7 @@ async function db() {
 }
 
 async function uid() {
-  const supabase = await db();
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
+  return (await getSessionUser())?.id ?? null;
 }
 
 function pickBatch(batches: BatchRow[] | null | undefined) {
@@ -87,7 +84,13 @@ const TREE =
   "course_batches ( id, is_active, created_at, subjects ( id, name, sort_order, chapters ( id, title, sort_order, lessons ( id, title, lesson_type, duration_seconds, is_demo, is_published, sort_order, lesson_resources ( id ) ) ) ) )";
 
 /** Courses the student is actively enrolled in. */
-export const getMyCourses = cache(async (): Promise<MyCourse[]> => {
+export const getMyCourses = cache(async (): Promise<MyCourse[]> => (await getMyCoursesWithChapters()).map((c) => c.course));
+
+/**
+ * Enrolled courses with their curricula, from one query per request. The
+ * course and lecture pages read curricula from here instead of asking again.
+ */
+const getMyCoursesWithChapters = cache(async (): Promise<{ course: MyCourse; chapters: CurriculumChapter[] }[]> => {
   const supabase = await db();
   const me = await uid();
   if (!supabase || !me) return [];
@@ -114,40 +117,45 @@ export const getMyCourses = cache(async (): Promise<MyCourse[]> => {
     .map((c) => {
       const chapters = chaptersOf(pickBatch(c.course_batches));
       return {
-        id: c.id,
-        slug: c.slug,
-        title: c.title,
-        subjects: c.subjects ?? [],
-        art: c.thumbnail_url ?? courseArt({ subjects: c.subjects ?? [], price: c.price_inr }),
-        chapters: chapters.length,
-        lectures: chapters.reduce((n, ch) => n + ch.lessons.length, 0),
+        course: {
+          id: c.id,
+          slug: c.slug,
+          title: c.title,
+          subjects: c.subjects ?? [],
+          art: c.thumbnail_url ?? courseArt({ subjects: c.subjects ?? [], price: c.price_inr }),
+          chapters: chapters.length,
+          lectures: chapters.reduce((n, ch) => n + ch.lessons.length, 0),
+        },
+        chapters,
       };
     });
 });
 
 /** One course's curriculum, for an enrolled student. Null if not enrolled. */
 export async function getCourseCurriculum(courseId: string) {
-  const courses = await getMyCourses();
-  const course = courses.find((c) => c.id === courseId);
-  if (!course) return null;
-  const supabase = await db();
-  const { data } = await supabase!.from("courses").select(`id, ${TREE}`).eq("id", courseId).maybeSingle();
-  const chapters = chaptersOf(pickBatch((data as unknown as { course_batches: BatchRow[] } | null)?.course_batches));
-  return { course, chapters };
+  const mine = await getMyCoursesWithChapters();
+  return mine.find((c) => c.course.id === courseId) ?? null;
 }
 
 /** A lesson with its chapter and course, plus the playable video if allowed. */
 export async function getLessonForStudent(lessonId: string) {
   const supabase = await db();
   if (!supabase) return null;
-  const { data } = await supabase
-    .from("lessons")
-    .select(
-      "id, title, lesson_type, chapter_id, chapters ( id, title, subjects ( name, course_batches ( course_id, courses ( id, title ) ) ) )",
-    )
-    .eq("id", lessonId)
-    .eq("is_published", true)
-    .maybeSingle();
+  // Independent lookups run together: each is a round trip to the database.
+  const [{ data }, { data: media, error }, { data: notes }, mine] = await Promise.all([
+    supabase
+      .from("lessons")
+      .select(
+        "id, title, lesson_type, chapter_id, chapters ( id, title, subjects ( name, course_batches ( course_id, courses ( id, title ) ) ) )",
+      )
+      .eq("id", lessonId)
+      .eq("is_published", true)
+      .maybeSingle(),
+    // Video ids are not readable directly; this checks enrolment server-side.
+    supabase.rpc("lesson_playback", { p_lesson_id: lessonId }),
+    supabase.from("lesson_resources").select("id, title").eq("lesson_id", lessonId),
+    getMyCoursesWithChapters(),
+  ]);
   if (!data) return null;
   const chapter = data.chapters as unknown as {
     id: string;
@@ -156,14 +164,10 @@ export async function getLessonForStudent(lessonId: string) {
   };
   const course = chapter.subjects.course_batches.courses;
 
-  // Video ids are not readable directly; this checks enrolment server-side.
-  const { data: media, error } = await supabase.rpc("lesson_playback", { p_lesson_id: lessonId });
   const playback = (media as { provider: string | null; video_ref: string | null }[] | null)?.[0] ?? null;
 
-  const curriculum = await getCourseCurriculum(course.id);
+  const curriculum = mine.find((c) => c.course.id === course.id);
   const chapterLessons = curriculum?.chapters.find((c) => c.id === chapter.id)?.lessons ?? [];
-
-  const { data: notes } = await supabase.from("lesson_resources").select("id, title").eq("lesson_id", lessonId);
 
   return {
     id: data.id as string,

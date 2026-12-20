@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { SecurePdfViewer } from "@/components/notes/SecurePdfViewer";
 import { getT } from "@/lib/i18n/server";
 import { NOTES_LIVE } from "@/lib/landing";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServerClient, getSessionUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Notes", robots: { index: false } };
 
@@ -15,9 +15,7 @@ export default async function NoteViewerPage({ params }: { params: Promise<{ id:
 
   const supabase = await createServerClient();
   if (!supabase) notFound();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) redirect(`/login?next=/notes/${id}`);
 
   // RLS returns the row only if this student may read the note.

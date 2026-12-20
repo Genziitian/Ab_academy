@@ -8,7 +8,7 @@ import { courseTitle, validityText } from "@/lib/i18n/content";
 import { getT } from "@/lib/i18n/server";
 import { TEACHER } from "@/lib/landing";
 import { getStudent } from "@/lib/portal/student";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServerClient, getSessionUser } from "@/lib/supabase/server";
 import { CheckoutView } from "./CheckoutView";
 
 export const metadata = {
@@ -20,9 +20,7 @@ async function isEnrolled(courseId: string | undefined) {
   if (!courseId) return false;
   const supabase = await createServerClient();
   if (!supabase) return false;
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return false;
   const { data } = await supabase
     .from("enrollments")

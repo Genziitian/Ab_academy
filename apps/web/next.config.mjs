@@ -17,6 +17,15 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Old portal pages, merged into the dashboard. Redirected here, before any
+  // page code runs, instead of after the portal frame had loaded.
+  async redirects() {
+    return ["/calendar", "/downloads", "/notifications"].map((source) => ({
+      source,
+      destination: "/dashboard",
+      permanent: false,
+    }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

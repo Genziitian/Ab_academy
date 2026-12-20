@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/safe-next";
+import { siteOrigin } from "@/lib/site-origin";
 import { createServerClient } from "@/lib/supabase/server";
 
 /**
@@ -7,7 +8,8 @@ import { createServerClient } from "@/lib/supabase/server";
  * `next`. Supabase redirects here after Google sign-in or an email link.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = await siteOrigin();
   const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"), "/dashboard");
 

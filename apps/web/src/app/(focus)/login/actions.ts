@@ -1,11 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
 import { safeNext as safePath } from "@/lib/safe-next";
 
 const safeNext = (value: FormDataEntryValue | null, fallback: string) => safePath(value, fallback);
+import { siteOrigin } from "@/lib/site-origin";
 import { createServerClient } from "@/lib/supabase/server";
 
 export type LoginState = { error?: string; sent?: boolean; phone?: string };
@@ -119,23 +119,4 @@ export async function signInWithGoogle(
   if (!data.url) return { error: e.google };
 
   redirect(data.url);
-}
-
-/**
- * Origin to send Google back to. NEXT_PUBLIC_SITE_URL wins so that a spoofed
- * Host header cannot steer the callback; the request host is the fallback that
- * keeps localhost and preview deploys working.
- */
-async function siteOrigin() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  }
-
-  const headerList = await headers();
-  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
-  const proto =
-    headerList.get("x-forwarded-proto") ??
-    (host?.startsWith("localhost") ? "http" : "https");
-
-  return host ? `${proto}://${host}` : "http://localhost:3000";
 }

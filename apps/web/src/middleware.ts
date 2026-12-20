@@ -48,9 +48,11 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes an expired session (writing the new cookies above), then checks
+  // the token's signature locally with the project's cached public keys — no
+  // round trip to the auth server on every page, which made each click slow.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
 
   const { pathname } = request.nextUrl;
 

@@ -14,6 +14,14 @@ export const input =
   "h-12 rounded-[10px] border border-ab-rule-strong bg-ab-panel px-3.5 text-[15px] font-normal text-ab-ink outline-none focus:border-ab-ink";
 export const primaryButton = `${btn.primary} !h-12 w-full`;
 
+/**
+ * Mobile-number codes need an SMS/WhatsApp sender set up in Supabase. Until
+ * then (NEXT_PUBLIC_PHONE_LOGIN unset) Google is the main button and the
+ * mobile option shows "Coming soon", as in the app — rather than a form that
+ * only ever answered with an error.
+ */
+const PHONE_LOGIN = process.env.NEXT_PUBLIC_PHONE_LOGIN === "true";
+
 /** Student sign-in: phone OTP, Google, or email for academy-made accounts. */
 export function LoginForm({ next, demo }: { next: string; demo: boolean }) {
   const t = useT();
@@ -31,7 +39,7 @@ export function LoginForm({ next, demo }: { next: string; demo: boolean }) {
   return (
     <>
       <h2 className="ab-title text-[30px]">{otpStep ? l.otpTitle : l.title}</h2>
-      <p className="mt-2 text-[15px] text-ab-ink-2">{otpStep ? l.sentTo(formatPhone(phone)) : l.sub}</p>
+      <p className="mt-2 text-[15px] text-ab-ink-2">{otpStep ? l.sentTo(formatPhone(phone)) : PHONE_LOGIN ? l.sub : l.subGoogle}</p>
 
       {otpStep ? (
         <form action={verifyAction} className="mt-8">
@@ -46,6 +54,43 @@ export function LoginForm({ next, demo }: { next: string; demo: boolean }) {
             {l.changeNumber}
           </button>
         </form>
+      ) : !PHONE_LOGIN ? (
+        <>
+          <form action={googleAction} className="mt-8">
+            <input type="hidden" name="next" value={next} />
+            <button type="submit" disabled={googlePending || demo} className={`${primaryButton} gap-2.5`}>
+              <span className="flex size-6 items-center justify-center rounded-full bg-white">
+                <GoogleMark />
+              </span>
+              {googlePending ? l.redirecting : l.google}
+            </button>
+          </form>
+          <ErrorNote message={googleState.error} />
+
+          <div
+            aria-disabled="true"
+            className="mt-3 flex h-12 w-full items-center justify-center gap-2.5 rounded-[10px] border border-dashed border-ab-rule-strong text-[15px] text-ab-ink-3"
+          >
+            {l.mobileSoon}
+            <span className="rounded-full bg-ab-canvas px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-ab-ink-2">
+              {l.soon}
+            </span>
+          </div>
+
+          {demo ? <DemoNote /> : <EmailLogin next={next} />}
+
+          <p className="mt-6 text-center text-xs leading-[1.6] text-ab-ink-3">
+            {l.agree}{" "}
+            <Link href="/terms" className="text-ab-ink underline underline-offset-2">
+              {l.terms}
+            </Link>{" "}
+            {l.and}{" "}
+            <Link href="/privacy" className="text-ab-ink underline underline-offset-2">
+              {l.privacy}
+            </Link>
+            .
+          </p>
+        </>
       ) : (
         <>
           <form

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { initials } from "@/lib/courses";
-import { createServerClient, hasSupabaseEnv } from "@/lib/supabase/server";
+import { createServerClient, getSessionUser, hasSupabaseEnv } from "@/lib/supabase/server";
 
 export type Student = {
   id: string;
@@ -51,9 +51,7 @@ export const getStudent = cache(async (): Promise<Student> => {
   const supabase = await createServerClient();
   if (!supabase) return finish(DEMO);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) redirect("/login?next=/dashboard");
 
   const [{ data: profile }, { data: details }] = await Promise.all([
@@ -67,9 +65,9 @@ export const getStudent = cache(async (): Promise<Student> => {
 
   return finish({
     id: user.id,
-    name: profile?.full_name || user.user_metadata?.full_name || user.email || "Student",
-    phone: profile?.phone ?? user.phone ?? null,
-    email: user.email ?? null,
+    name: profile?.full_name || user.fullName || user.email || "Student",
+    phone: profile?.phone ?? user.phone,
+    email: user.email,
     classLevel: details?.class_level ?? null,
     board: details?.board ?? "",
     medium: details?.medium ?? null,

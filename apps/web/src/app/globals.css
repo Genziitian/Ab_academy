@@ -323,3 +323,37 @@ html[lang="hi"] .ab {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
 }
+
+/* Loading placeholders (app/(portal)/loading.tsx, app/(site)/loading.tsx).
+   They fade in after 120ms so quick pages never flash them, then shimmer
+   gently; reduced-motion users get still blocks. */
+@keyframes ab-loading-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ab-skel-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.ab-loading {
+  animation: ab-loading-in 200ms ease-out 120ms both;
+}
+
+.ab-skel {
+  background: var(--color-ab-tray, #ecebe6);
+  animation: ab-skel-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-loading,
+  .ab-skel {
+    animation: none;
+  }
+}

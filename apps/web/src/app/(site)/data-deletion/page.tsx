@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/i18n/config";
 import { legalDoc } from "@/lib/i18n/legal";
 import { getT } from "@/lib/i18n/server";
 import { CONTACT } from "@/lib/landing";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServerClient, getSessionUser } from "@/lib/supabase/server";
 import { cancelDeletion } from "./actions";
 import { DeletionForm } from "./DeletionForm";
 
@@ -26,9 +26,7 @@ type Request = {
 async function myRequests() {
   const supabase = await createServerClient();
   if (!supabase) return { signedIn: false, requests: [] as Request[] };
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return { signedIn: false, requests: [] as Request[] };
   const { data } = await supabase
     .from("deletion_requests")
