@@ -487,7 +487,6 @@ export const en = {
     title: "Complete your enrolment.",
     meta: "Class 12",
     withIn: (teacher: string, lang: string) => `with ${teacher} · in ${lang}`,
-    studyLanguage: "Study language",
     includes: (teacher: string, validity: string) => [
       "1 lecture + 1 practice session per chapter",
       `Live doubt sessions with ${teacher}`,
@@ -624,7 +623,6 @@ export const en = {
     profileLead: "Your account",
     fullName: "Full name",
     classLabel: "Class",
-    studyLanguage: "Study language",
     save: "Save changes",
     deleteAccount: "Delete my account or data",
     siteLanguage: "Website language",

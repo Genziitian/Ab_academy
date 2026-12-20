@@ -488,7 +488,6 @@ export const hi: Dict = {
     title: "अपना दाख़िला पूरा करें।",
     meta: "कक्षा 12",
     withIn: (teacher, lang) => `${teacher} के साथ · ${lang} में`,
-    studyLanguage: "पढ़ाई की भाषा",
     includes: (teacher, validity) => [
       "हर अध्याय में 1 लेक्चर + 1 अभ्यास सेशन",
       `${teacher} के साथ लाइव डाउट सेशन`,
@@ -625,7 +624,6 @@ export const hi: Dict = {
     profileLead: "आपका अकाउंट",
     fullName: "पूरा नाम",
     classLabel: "कक्षा",
-    studyLanguage: "पढ़ाई की भाषा",
     save: "बदलाव सेव करें",
     deleteAccount: "मेरा अकाउंट या डेटा हटाएँ",
     siteLanguage: "वेबसाइट की भाषा",

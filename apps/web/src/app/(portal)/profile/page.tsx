@@ -2,13 +2,12 @@ import Link from "next/link";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { LEGAL_DOCS } from "@/lib/legal-docs";
 import { PortalTopbar } from "@/components/portal/PortalTopbar";
-import { Arrow, Initials, btn, field, label } from "@/components/ui";
+import { Arrow, Initials } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
 import { ProfileForm } from "@/components/portal/ProfileForm";
 import { getActiveCategories } from "@/lib/portal/categories";
 import { getStudent } from "@/lib/portal/student";
 import { getSessionUser } from "@/lib/supabase/server";
-import { saveProfileAction } from "./actions";
 
 export const metadata = { title: "Profile" };
 
@@ -46,19 +45,6 @@ export default async function ProfilePage() {
               />
             </div>
           </div>
-
-          <form action={saveProfileAction} className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-ab-rule p-6">
-            <label className={label}>
-              {p.studyLanguage}
-              <select name="medium" defaultValue={student.medium ?? "Hindi"} className={field}>
-                <option value="Hindi">{t.common.hindi}</option>
-                <option value="Hinglish">{t.common.hinglish}</option>
-              </select>
-            </label>
-            <button type="submit" className={btn.secondary}>
-              {p.save}
-            </button>
-          </form>
 
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ab-rule p-6">
             <div>
