@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../../config/academy.dart';
 import '../../data/models/content.dart';
 import '../../data/models/course.dart';
 import '../../data/providers/app_providers.dart';
@@ -573,8 +574,7 @@ class HomeCourseCard extends StatelessWidget {
                   Text(
                     [
                       teacher,
-                      if (course.lessonsCount > 0)
-                        tx.lecturesPlus(course.lessonsCount),
+                      tx.lecturesPlus(Academy.lecturesPlus),
                     ].join('  ·  '),
                     style: AppText.tabular(
                       13,

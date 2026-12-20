@@ -6,7 +6,7 @@ import { SyllabusExplorer } from "@/components/landing/SyllabusExplorer";
 import { daysUntil } from "@/components/plan/PlanRegister";
 import { Arrow, Check, Eyebrow, Panel, Pill, SectionHead, btn } from "@/components/ui";
 import { listCourses } from "@/lib/catalog";
-import { type Course, courseArt, formatInr } from "@/lib/courses";
+import { type Course, LECTURES_PLUS, courseArt, formatInr } from "@/lib/courses";
 import { formatDate } from "@/lib/i18n/config";
 import { courseTitle, subjectName } from "@/lib/i18n/content";
 import { getT } from "@/lib/i18n/server";
@@ -172,7 +172,7 @@ export default async function HomePage() {
                     <h3 className="ab-title mt-1.5 text-2xl">{key ? t.common.crashCourse(name) : name}</h3>
                     <p className="mt-2.5 text-[15px] leading-[1.6] text-ab-ink-2">{h.cardBody(name)}</p>
                     <ul className="mt-5 flex flex-col gap-2 text-[15px] text-ab-ink">
-                      {[chapters ? t.common.chapters(chapters) : null, h.lecturePractice, `${h.liveDoubts} · ${teacher}`]
+                      {[chapters ? t.common.chapters(chapters) : null, h.lecturesPlus(LECTURES_PLUS), teacher]
                         .filter(Boolean)
                         .map((line) => (
                           <li key={line} className="flex items-center gap-2.5">

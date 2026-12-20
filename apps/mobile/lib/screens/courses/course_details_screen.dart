@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../../config/academy.dart';
+
 import '../../config/env.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/course.dart';
@@ -62,7 +64,7 @@ class _Body extends StatelessWidget {
           ]
         : course.teachers;
     final stats = [
-      ('${course.lessonsCount}+', tx.statLectures),
+      ('${Academy.lecturesPlus}+', tx.statLectures),
       ('${MockData.planDays}', tx.statDays),
       if (course.questionsCount != null)
         (
@@ -236,11 +238,10 @@ class _Body extends StatelessWidget {
                               icon: LucideIcons.calendarDays,
                               text: tx.days(MockData.planDays),
                             ),
-                            if (course.lessonsCount > 0)
-                              _Fact(
-                                icon: LucideIcons.playCircle,
-                                text: tx.lecturesPlus(course.lessonsCount),
-                              ),
+                            _Fact(
+                              icon: LucideIcons.playCircle,
+                              text: tx.lecturesPlus(Academy.lecturesPlus),
+                            ),
                           ],
                         ),
 

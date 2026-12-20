@@ -27,6 +27,9 @@ abstract final class Academy {
   static final examDate = DateTime(2027, 1, 28, 9, 30);
   static const planDays = 35;
 
+  /// Lectures promised in every crash course, shown as "20+ lectures".
+  static const lecturesPlus = 20;
+
   /// Date shown on the policy pages; matches LEGAL_UPDATED on the website.
   static const policiesUpdated = '3 November 2026';
 }

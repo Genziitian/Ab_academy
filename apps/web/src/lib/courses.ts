@@ -61,6 +61,8 @@ export type Course = {
 
 /** Every crash course runs on the same 35-day study plan (from 25 December). */
 export const CRASH_COURSE_DAYS = 35;
+/** Lectures promised in every crash course, shown as "20+ lectures". */
+export const LECTURES_PLUS = 20;
 
 export const classes = [
   {

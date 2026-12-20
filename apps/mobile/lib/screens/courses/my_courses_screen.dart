@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import '../../config/academy.dart';
 import '../../data/models/course.dart';
 import '../../data/providers/remote_providers.dart';
 import '../../router/app_router.dart';
@@ -233,7 +234,7 @@ class MyCourseCard extends ConsumerWidget {
                         children: [
                           _Stat('${stats?.chapters ?? '–'}', tx.statChapters),
                           const _StatDivider(),
-                          _Stat('${stats?.lectures ?? '–'}', tx.statLectures),
+                          _Stat('${Academy.lecturesPlus}+', tx.statLectures),
                           const _StatDivider(),
                           _Stat('${stats?.notes ?? '–'}', tx.statNotes),
                         ],

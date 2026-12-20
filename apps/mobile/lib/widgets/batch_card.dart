@@ -36,9 +36,10 @@ class BatchCard extends StatelessWidget {
               course.language.toLowerCase().contains('hindi')
         ? 'HINDI + ENGLISH'
         : course.language.toUpperCase();
-    final subject = course.subjects.isEmpty
-        ? null
-        : course.subjects.map(tx.subject).join(' · ');
+    final subject = [
+      if (course.subjects.isNotEmpty) course.subjects.map(tx.subject).join(' · '),
+      tx.lecturesPlus(Academy.lecturesPlus),
+    ].join('  ·  ');
     final start = Academy.batchStart;
     final started = !DateTime.now().isBefore(start);
     final dateLabel = tx.shortDate(start);
@@ -103,7 +104,7 @@ class BatchCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppText.serif(22, height: 1.15),
                   ),
-                  if (subject != null) ...[
+                  ...[
                     const SizedBox(height: 8),
                     Row(
                       children: [

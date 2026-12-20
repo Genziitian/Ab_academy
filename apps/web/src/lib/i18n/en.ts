@@ -140,6 +140,7 @@ export const en = {
       `Every Class 12 ${subject} chapter: one recorded lecture and one practice session, plus live doubt sessions.`,
     lecturePractice: "Lecture + practice",
     liveDoubts: "Live doubt sessions",
+    lecturesPlus: (n: number) => `${n}+ lectures`,
     starts: (date: string) => `Starts ${date}`,
     batch: "Batch 2027",
 
@@ -217,12 +218,12 @@ export const en = {
     days: (n: number) => `${n}-day crash course`,
     statChapters: "Chapters",
     statPlan: "Day plan",
-    statEach: "Lecture + practice",
-    statEachLabel: "In every chapter",
+    statEach: "20+",
+    statEachLabel: "Lectures",
     statLang: "Your choice of language",
     includedTitle: "What's included",
     deliverables: (n: number, subject: string) => [
-      ["Score 90% in the last 35 days", `Your last attempt: every ${subject} chapter as a recorded lecture and a practice session (${n * 2} lessons).`],
+      ["Score 90% in the last 35 days", `Your last attempt: every ${subject} chapter as a recorded lecture and a practice session (20+ lectures).`],
       ["Master plan for 35 days", "What to study each day, in syllabus order, with revision built in."],
       ["Important topics", `The topics that matter most in ${subject}, chapter by chapter.`],
       ["Most important objective questions", "The objective questions asked most often in the exam."],
