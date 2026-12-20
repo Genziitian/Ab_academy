@@ -32,6 +32,8 @@ export type AdminCourse = {
   highlights: string[];
   /** Public image URL shown on cards in the app and site; null = gradient. */
   thumbnailUrl: string | null;
+  /** Shape of the course card picture in the app: "16:9" or "1:1". */
+  thumbnailRatio: "16:9" | "1:1";
   isPublished: boolean;
   enrolledCount: number;
 };

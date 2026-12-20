@@ -59,8 +59,18 @@ export function CourseForm({
       <label className="block">
         <span className="text-[13px] font-semibold text-coal">Thumbnail image</span>
         <input type="file" name="thumbnail" accept="image/png,image/jpeg,image/webp" className="mt-1.5 block w-full text-sm text-taupe" />
-        <span className="mt-1 block text-xs text-taupe">16:9, up to 5 MB. Leave empty to keep the current one.</span>
+        <span className="mt-1 block text-xs text-taupe">Up to 5 MB. Leave empty to keep the current one.</span>
       </label>
+      <SelectField
+        label="Thumbnail shape in the app"
+        name="thumbnailRatio"
+        options={[
+          { value: "16:9", label: "Wide — 16:9" },
+          { value: "1:1", label: "Square — 1:1" },
+        ]}
+        defaultValue={course?.thumbnailRatio ?? "16:9"}
+        hint="Upload a picture in the same shape so nothing gets cut off."
+      />
       {course?.thumbnailUrl ? <CheckboxField label="Remove current thumbnail" name="removeThumbnail" /> : null}
       {categories.length ? (
         <fieldset>

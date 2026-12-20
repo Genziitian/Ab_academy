@@ -31,6 +31,7 @@ export async function saveCourseAction(formData: FormData) {
   const savedId = await saveCourse({
     id: id || undefined,
     thumbnailUrl,
+    thumbnailRatio: formData.get("thumbnailRatio") === "1:1" ? "1:1" : "16:9",
     title: String(formData.get("title") ?? "").trim(),
     classLevel: Number(formData.get("classLevel") ?? 10),
     board: String(formData.get("board") ?? ""),

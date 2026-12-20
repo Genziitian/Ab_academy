@@ -25,7 +25,7 @@ abstract final class PushService {
   static const _channel = AndroidNotificationChannel(
     'aba_default',
     'Class and course updates',
-    description: 'Live class reminders, new recordings, notes and replies.',
+    description: 'New recordings, notes and replies.',
     importance: Importance.high,
   );
 

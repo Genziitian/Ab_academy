@@ -115,6 +115,7 @@ class Course {
     this.questionsCount,
     this.thumbnailHue = 214,
     this.thumbnailUrl,
+    this.squareThumbnail = false,
     this.planDay,
     this.categoryIds = const [],
   });
@@ -166,6 +167,9 @@ class Course {
   /// Uploaded course artwork (`courses.thumbnail_url`); null shows the
   /// gradient in [thumbnailHue].
   final String? thumbnailUrl;
+
+  /// Card picture shape chosen in the admin panel: square (1:1) or wide (16:9).
+  final bool squareThumbnail;
 
   /// Day of the 35-day plan the student is on, for enrolled crash courses.
   final int? planDay;

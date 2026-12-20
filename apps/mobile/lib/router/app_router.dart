@@ -47,7 +47,9 @@ abstract final class Routes {
 
   // Bottom-nav tabs, in AppTab order.
   static const home = '/home';
-  static const courses = '/courses';
+  static const batches = '/batches';
+  static const myBatch = '/my-batch';
+  static const courses = batches;
   static const academics = '/academics';
   static const updates = '/updates';
   static const more = '/more';
@@ -56,8 +58,8 @@ abstract final class Routes {
   static const profile = '/profile';
 
   // Sections inside those tabs.
-  static const store = '/courses?tab=store';
-  static const myCourses = '/courses?tab=mine';
+  static const store = batches;
+  static const myCourses = myBatch;
   static const live = '/academics/live';
   static const notes = '/academics/notes';
 
@@ -123,22 +125,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.academics,
-                // Old `?tab=` links open that section on top of the grid.
-                redirect: (_, state) {
-                  final tab = state.uri.queryParameters['tab'];
-                  return tab == null ? null : '/academics/$tab';
-                },
-                builder: (_, _) => const AcademicsScreen(),
+                path: Routes.batches,
+                builder: (_, _) => const BatchesScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.courses,
-                builder: (_, state) =>
-                    CoursesScreen(initialTab: state.uri.queryParameters['tab']),
+                path: Routes.myBatch,
+                builder: (_, _) => const MyBatchScreen(),
               ),
             ],
           ),
@@ -169,6 +165,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.updates, redirect: (_, _) => Routes.notifications),
       // Old paths, kept so existing deep links and notifications still land.
       GoRoute(path: '/explore', redirect: (_, _) => Routes.store),
+      // Courses became Batches and My Batch.
+      GoRoute(
+        path: '/courses',
+        redirect: (_, state) => state.uri.queryParameters['tab'] == 'mine'
+            ? Routes.myBatch
+            : Routes.batches,
+      ),
+      // Academics is no longer a tab; its page still opens from links.
+      GoRoute(
+        path: Routes.academics,
+        redirect: (_, state) {
+          final tab = state.uri.queryParameters['tab'];
+          return tab == null ? null : '/academics/$tab';
+        },
+        builder: (_, _) => const AcademicsScreen(),
+      ),
       GoRoute(path: '/live', redirect: (_, _) => Routes.live),
       GoRoute(path: '/notes', redirect: (_, _) => Routes.notes),
       GoRoute(path: '/materials', redirect: (_, _) => Routes.notes),

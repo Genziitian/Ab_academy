@@ -134,7 +134,7 @@ export async function listCourses(): Promise<AdminCourse[]> {
     .from("courses")
     .select(
       `id, course_code, slug, title, class_level, board, language, price_inr,
-       original_price_inr, subjects, description, highlights, thumbnail_url,
+       original_price_inr, subjects, description, highlights, thumbnail_url, thumbnail_ratio,
        is_published,
        course_teachers ( teachers ( display_name ) ),
        enrollments ( count )`,
@@ -163,6 +163,7 @@ export async function listCourses(): Promise<AdminCourse[]> {
     description: row.description ?? "",
     highlights: row.highlights ?? [],
     thumbnailUrl: row.thumbnail_url ?? null,
+    thumbnailRatio: row.thumbnail_ratio === "1:1" ? "1:1" : "16:9",
     isPublished: row.is_published,
     enrolledCount: row.enrollments?.[0]?.count ?? 0,
   }));
@@ -188,6 +189,7 @@ export async function saveCourse(input: {
   highlights: string[];
   /** undefined keeps the current thumbnail, null removes it. */
   thumbnailUrl?: string | null;
+  thumbnailRatio?: "16:9" | "1:1";
   isPublished: boolean;
 }): Promise<string> {
   if (isDemoMode()) return mock.saveCourse(input);
@@ -204,6 +206,7 @@ export async function saveCourse(input: {
     description: input.description,
     highlights: input.highlights,
     ...(input.thumbnailUrl !== undefined ? { thumbnail_url: input.thumbnailUrl } : {}),
+    ...(input.thumbnailRatio ? { thumbnail_ratio: input.thumbnailRatio } : {}),
     is_published: input.isPublished,
   };
 

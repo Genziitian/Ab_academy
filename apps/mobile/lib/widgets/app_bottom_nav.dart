@@ -7,12 +7,12 @@ import '../theme/app_text_styles.dart';
 import '../l10n/strings.dart';
 
 /// Order matches the shell branches in the router.
-enum AppTab { home, academics, courses, more }
+enum AppTab { home, batches, myBatch, more }
 
 List<(AppTab, IconData, String)> get _items => [
   (AppTab.home, LucideIcons.home, tx.tabHome),
-  (AppTab.academics, LucideIcons.graduationCap, tx.tabAcademics),
-  (AppTab.courses, LucideIcons.bookOpen, tx.tabCourses),
+  (AppTab.batches, LucideIcons.monitorPlay, tx.tabBatches),
+  (AppTab.myBatch, LucideIcons.layers, tx.tabMyBatch),
   (AppTab.more, LucideIcons.layoutGrid, tx.tabMore),
 ];
 

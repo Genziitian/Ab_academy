@@ -69,7 +69,7 @@ abstract final class Policies {
           'To sign you in and keep your account secure.',
           'To give you the courses you bought and remember where you left off.',
           'To answer your doubts and support requests.',
-          'To send notices about your classes, such as a new lecture or a doubt session.',
+          'To send notices about your classes, such as a new lecture or new notes.',
           'To protect our course content: your phone number or student code is shown faintly on videos and notes as a watermark.',
           'To keep transaction records that Indian tax law requires.',
         ]),
@@ -132,7 +132,7 @@ abstract final class Policies {
       ]),
       const PolicySection('Courses and access', [
         Para(
-          'Each course gives you access to its recorded classes, live doubt sessions, notes and practice questions for the period shown on the course page. Class dates, lectures and teachers may change; we will tell you in the app when they do.',
+          'Each course gives you access to its recorded classes, notes and practice questions for the period shown on the course page. Class dates, lectures and teachers may change; we will tell you in the app when they do.',
         ),
         Para(
           'We teach to the Class 12 syllabus, but we cannot promise any particular marks or result.',

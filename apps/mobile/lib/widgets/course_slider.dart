@@ -28,8 +28,14 @@ class CourseSlider extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Slides for a free course (the demo) are never shown.
+    final free = {
+      for (final c in ref.watch(remoteCatalogProvider(null)).value ?? const [])
+        if (c.priceInr == 0) c.id,
+      ...hideCourseIds,
+    };
     final banners = (ref.watch(bannersProvider).value ?? const <CourseBanner>[])
-        .where((b) => !hideCourseIds.contains(b.courseId))
+        .where((b) => !free.contains(b.courseId))
         .toList();
     if (banners.isEmpty) return const SizedBox.shrink();
     return Padding(

@@ -49,13 +49,14 @@ class MyCoursesView extends ConsumerWidget {
             ],
             data: (courses) {
               final shown = courses
+                  .where((c) => c.priceInr > 0)
                   .where((c) => q.isEmpty || c.title.toLowerCase().contains(q))
                   .toList();
               if (shown.isEmpty) {
                 return [
                   EmptyState(
                     icon: LucideIcons.bookOpen,
-                    title: q.isEmpty ? tx.noCoursesYet : tx.noMatches,
+                    title: q.isEmpty ? tx.notEnrolledTitle : tx.noMatches,
                     body: q.isEmpty
                         ? tx.pickCourse
                         : tx.nothingMatches(query),
@@ -82,7 +83,7 @@ class MyCoursesView extends ConsumerWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    tx.exploreMore,
+                    tx.exploreBatches,
                     style: AppText.tabular(16, FontWeight.w600),
                   ),
                 ),

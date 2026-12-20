@@ -3,59 +3,69 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import '../../config/env.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/course.dart';
 import '../../data/providers/app_providers.dart';
 import '../../data/providers/remote_providers.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../theme/app_theme.dart';
-import '../../utils/format.dart';
-import '../../widgets/buttons.dart';
 import '../../widgets/chips.dart';
-import '../../widgets/brand_art.dart';
 import '../../widgets/common.dart';
+import '../../widgets/batch_card.dart';
 import '../../widgets/course_slider.dart';
 import '../../widgets/ui_kit.dart';
 import 'my_courses_screen.dart';
 import '../../l10n/strings.dart';
 
-const _storeTab = 'Explore';
-const _mineTab = 'My courses';
+/// Search box used on Batches and My Batch.
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.hint, required this.onChanged});
 
-/// Courses tab: the store where crash courses are sold (Explore, the
-/// default) and the student's own courses.
-class CoursesScreen extends ConsumerStatefulWidget {
-  const CoursesScreen({super.key, this.initialTab});
-
-  final String? initialTab;
-
-  @override
-  ConsumerState<CoursesScreen> createState() => _CoursesScreenState();
-}
-
-class _CoursesScreenState extends ConsumerState<CoursesScreen> {
-  late String _tab = _tabFor(widget.initialTab);
-  String _query = '';
-
-  /// Explore by default; `?tab=mine` opens My courses.
-  static String _tabFor(String? query) =>
-      query == 'mine' ? _mineTab : _storeTab;
-
-  @override
-  void didUpdateWidget(CoursesScreen old) {
-    super.didUpdateWidget(old);
-    // Navigating to /courses?tab=… while the tab is already open.
-    if (widget.initialTab != old.initialTab && widget.initialTab != null) {
-      setState(() => _tab = _tabFor(widget.initialTab));
-    }
-  }
+  final String hint;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final enrolled = ref.watch(remoteMyCoursesProvider).value?.length ?? 0;
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: c, width: w),
+    );
+    return TextField(
+      onChanged: onChanged,
+      style: AppText.tabular(16, FontWeight.w400),
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: AppText.tabular(
+          16,
+          FontWeight.w400,
+          color: AppColors.textSubtle,
+        ),
+        prefixIcon: const Icon(LucideIcons.search, color: AppColors.textMuted),
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        border: border(AppColors.border),
+        enabledBorder: border(AppColors.border),
+        focusedBorder: border(AppColors.primary, 1.5),
+      ),
+    );
+  }
+}
+
+/// Batches tab: every batch for sale, with search and class filters.
+class BatchesScreen extends ConsumerStatefulWidget {
+  const BatchesScreen({super.key});
+
+  @override
+  ConsumerState<BatchesScreen> createState() => _BatchesScreenState();
+}
+
+class _BatchesScreenState extends ConsumerState<BatchesScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -64,84 +74,60 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: PageTitle(
-                title: _tab == _mineTab ? tx.myCourses : tx.explore,
-                trailing: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(
-                    tx.enrolledCount(enrolled),
-                    style: AppText.tabular(15, FontWeight.w500),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Divider(height: 1, color: AppColors.border),
-            Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: TextField(
-                onChanged: (v) => setState(() => _query = v),
-                style: AppText.tabular(16, FontWeight.w400),
-                decoration: InputDecoration(
-                  hintText: _tab == _mineTab
-                      ? tx.searchMyCourses
-                      : tx.searchCourses,
-                  hintStyle: AppText.tabular(
-                    16,
-                    FontWeight.w400,
-                    color: AppColors.textSubtle,
-                  ),
-                  prefixIcon: const Icon(
-                    LucideIcons.search,
-                    color: AppColors.textMuted,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.fillMuted,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-              ),
+              child: PageTitle(title: tx.batches),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-              child: SegmentedTabs(
-                tabs: [tx.myCourses, tx.explore],
-                selected: _tab == _mineTab ? tx.myCourses : tx.explore,
-                onSelected: (label) => setState(
-                  () => _tab = label == tx.myCourses ? _mineTab : _storeTab,
-                ),
+              child: _SearchField(
+                hint: tx.searchBatches,
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
+            Expanded(child: _StoreView(query: _query)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// My Batch tab: the batches the student has bought.
+class MyBatchScreen extends StatefulWidget {
+  const MyBatchScreen({super.key});
+
+  @override
+  State<MyBatchScreen> createState() => _MyBatchScreenState();
+}
+
+class _MyBatchScreenState extends State<MyBatchScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: PageTitle(title: tx.myBatch),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+              child: _SearchField(
+                hint: tx.searchMyBatch,
+                onChanged: (v) => setState(() => _query = v),
               ),
             ),
             Expanded(
-              child: _tab == _storeTab
-                  ? _StoreView(query: _query)
-                  : MyCoursesView(
-                      query: _query,
-                      onExplore: () => setState(() => _tab = _storeTab),
-                    ),
+              child: MyCoursesView(
+                query: _query,
+                onExplore: () => context.go(Routes.store),
+              ),
             ),
           ],
         ),
@@ -171,7 +157,7 @@ bool _matches(Course c, String filter) => switch (filter) {
   _ => true,
 };
 
-/// 23 · The store: admin-managed slider, then every paid crash course.
+/// 23 · The store: admin-managed slider, then every paid batch.
 class _StoreView extends ConsumerWidget {
   const _StoreView({this.query = ''});
 
@@ -227,6 +213,7 @@ class _StoreView extends ConsumerWidget {
               final q = query.trim().toLowerCase();
               final shown =
                   courses
+                      .where((c) => c.priceInr > 0)
                       .where((c) => _matches(c, filter))
                       .where(
                         (c) => q.isEmpty || c.title.toLowerCase().contains(q),
@@ -252,7 +239,7 @@ class _StoreView extends ConsumerWidget {
               final split = splitForStudent(shown, studentCats);
               Widget card(Course course) => Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                child: _StoreCard(
+                child: BatchCard(
                   course: course,
                   enrolled: enrolledIds.contains(course.id),
                 ),
@@ -281,194 +268,6 @@ class _StoreView extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _StoreCard extends StatelessWidget {
-  const _StoreCard({required this.course, required this.enrolled});
-
-  final Course course;
-  final bool enrolled;
-
-  @override
-  Widget build(BuildContext context) {
-    void open() => context.push(Routes.courseDetails(course.id));
-
-    return AppCard(
-      clip: true,
-      borderRadius: AppRadius.md,
-      onTap: open,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CourseThumbnail(
-            url: courseArtwork(course),
-            hue: course.thumbnailHue,
-            height: courseArtwork(course) == null ? 112 : 168,
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    if (course.badge != null) ...[
-                      _ThumbTag(
-                        course.badge!.toUpperCase(),
-                        background: AppColors.primaryDeep.withValues(
-                          alpha: 0.7,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    _ThumbTag(
-                      tx.classN(course.classLevel),
-                      background: Colors.white.withValues(alpha: 0.22),
-                    ),
-                    const Spacer(),
-                    if (course.rating != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: AppRadius.badge,
-                        ),
-                        child: Text(
-                          '★ ${course.rating}',
-                          style: AppText.tabular(12, FontWeight.w700),
-                        ),
-                      ),
-                  ],
-                ),
-                Text(
-                  tx.subject(course.stream ?? course.subjects.join(' · ')),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.tabular(
-                    20,
-                    FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(course.title, style: AppText.tabular(16, FontWeight.w600)),
-                const SizedBox(height: 3),
-                Text(
-                  [
-                    if (course.lessonsCount > 0)
-                      tx.lecturesPlus(course.lessonsCount),
-                    tx.days(MockData.planDays),
-                    tx.language(course.language),
-                  ].join(' · '),
-                  style: AppText.meta,
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: enrolled
-                          ? Text(
-                              tx.enrolledTick,
-                              style: AppText.tabular(
-                                14,
-                                FontWeight.w600,
-                                color: AppColors.success,
-                              ),
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  formatRupees(course.priceInr),
-                                  style: AppText.tabular(19, FontWeight.w700),
-                                ),
-                                if (course.discountPercent > 0)
-                                  Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: formatRupees(
-                                            course.originalPriceInr,
-                                          ),
-                                          style:
-                                              AppText.tabular(
-                                                12,
-                                                FontWeight.w400,
-                                                color: AppColors.textMuted,
-                                              ).copyWith(
-                                                decoration:
-                                                    TextDecoration.lineThrough,
-                                              ),
-                                        ),
-                                        TextSpan(
-                                          text:
-                                              '  ${tx.percentOffCaps(course.discountPercent)}',
-                                          style: AppText.tabular(
-                                            12,
-                                            FontWeight.w600,
-                                            color: AppColors.success,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
-                    ),
-                    PrimaryButton(
-                      label: enrolled
-                          ? tx.open
-                          : Env.inAppPurchase
-                          ? tx.enroll
-                          : tx.details,
-                      height: 40,
-                      expand: false,
-                      onPressed: enrolled
-                          ? () => context.push(
-                              Routes.curriculum,
-                              extra: course.id,
-                            )
-                          : Env.inAppPurchase
-                          ? () => context.push(Routes.checkout(course.id))
-                          : () => context.push(Routes.courseDetails(course.id)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ThumbTag extends StatelessWidget {
-  const _ThumbTag(this.label, {required this.background});
-
-  final String label;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: AppRadius.badge,
-      ),
-      child: Text(label, style: AppText.badge(color: Colors.white)),
     );
   }
 }

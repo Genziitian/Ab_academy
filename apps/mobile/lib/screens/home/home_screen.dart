@@ -12,6 +12,7 @@ import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/format.dart';
+import '../../widgets/batch_card.dart';
 import '../../widgets/brand_art.dart';
 import '../../widgets/common.dart';
 import '../../widgets/course_slider.dart';
@@ -515,14 +516,14 @@ class _HomeCourses extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final c in mine) ...[
-          HomeCourseCard(course: c, enrolled: true),
+          BatchCard(course: c, enrolled: true),
           const SizedBox(height: 16),
         ],
         if (hasCategories && split.recommended.isNotEmpty) ...[
           _CourseGroupTitle(tx.recommendedForYou),
         ],
         for (final c in split.recommended) ...[
-          HomeCourseCard(course: c, enrolled: false),
+          BatchCard(course: c, enrolled: false),
           const SizedBox(height: 16),
         ],
         if (hasCategories && split.recommended.isEmpty && mine.isEmpty)
@@ -544,7 +545,7 @@ class _HomeCourses extends ConsumerWidget {
         if (split.others.isNotEmpty) ...[
           _CourseGroupTitle(tx.otherCourses),
           for (final c in split.others) ...[
-            HomeCourseCard(course: c, enrolled: false),
+            BatchCard(course: c, enrolled: false),
             const SizedBox(height: 16),
           ],
         ],

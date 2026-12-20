@@ -19,12 +19,6 @@ class AcademicsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = [
       (
-        LucideIcons.video,
-        tx.liveSessions,
-        AppGradients.orange,
-        () => context.push(Routes.live),
-      ),
-      (
         LucideIcons.fileText,
         tx.classNotesTitle,
         AppGradients.green,

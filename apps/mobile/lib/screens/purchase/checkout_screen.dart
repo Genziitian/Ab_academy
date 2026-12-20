@@ -181,7 +181,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     children: [
                       for (final item in [
                         tx.incRecorded,
-                        tx.incLive(teacher),
                         tx.incAppWeb,
                         tx.incAccess,
                       ])

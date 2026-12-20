@@ -150,13 +150,29 @@ class S {
   String get tabHome => _('Home', 'होम');
   String get tabAcademics => _('Academics', 'पढ़ाई');
   String get tabCourses => _('Courses', 'कोर्स');
+  String get tabBatches => _('Batches', 'बैच');
+  String get tabMyBatch => _('My Batch', 'मेरा बैच');
+  String get batches => _('Batches', 'बैच');
+  String get myBatch => _('My Batch', 'मेरा बैच');
+  String get searchBatches => _('Search batches', 'बैच खोजें');
+  String get searchMyBatch => _('Search your batches', 'अपने बैच खोजें');
+  String get buyNow => _('Buy Now', 'अभी ख़रीदें');
+  String get exploreBatches => _('Explore batches', 'बैच देखें');
+  String batchStarts(String date) => _('Starts on $date', '$date से शुरू');
+  String batchOngoing(String date) => _('Ongoing  |  Started on $date', 'चालू है  |  $date से शुरू');
+  String shortDate(DateTime d) {
+    const en = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const hi = ['जन', 'फ़र', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
+    final m = (hindi ? hi : en)[d.month - 1];
+    return "${d.day} $m '${(d.year % 100).toString().padLeft(2, '0')}";
+  }
   String get tabMore => _('More', 'और');
 
   // ------------------------------------------------------- onboarding
-  String get introLiveTitle => _('Live & recorded classes', 'लाइव और रिकॉर्डेड क्लास');
+  String get introLiveTitle => _('Recorded classes', 'रिकॉर्डेड क्लास');
   String get introLiveBody => _(
-    'Join live doubt sessions with Ajit Sir, or watch every lecture again whenever you need it.',
-    'अजीत सर के लाइव डाउट सेशन में जुड़ें, या कोई भी लेक्चर जब चाहें दोबारा देखें।',
+    'Every chapter taught by Ajit Sir. Watch any lecture again whenever you need it.',
+    'हर अध्याय अजीत सर पढ़ाते हैं। कोई भी लेक्चर जब चाहें दोबारा देखें।',
   );
   String get introNotesTitle => _('Premium notes & important questions', 'प्रीमियम नोट्स और ज़रूरी सवाल');
   String get introNotesBody => _(
@@ -172,7 +188,7 @@ class S {
       _('Sign in to watch lectures, ask doubts and read notes.', 'लेक्चर देखने, डाउट पूछने और नोट्स पढ़ने के लिए साइन इन करें।');
   String get loginPanelEyebrow => _('CLASS 12 CRASH COURSE', 'कक्षा 12 क्रैश कोर्स');
   String get loginPanelTitle => _('Your 35-day study plan.', 'आपका 35 दिनों का पढ़ाई प्लान।');
-  String get loginPanelPoint => _('Recorded classes + live doubts', 'रिकॉर्डेड क्लास + लाइव डाउट');
+  String get loginPanelPoint => _('Recorded classes + premium notes', 'रिकॉर्डेड क्लास + प्रीमियम नोट्स');
   String get loginPhotoAlt => _('Two students learning with AB Academy', 'AB अकादमी से पढ़ते दो छात्र');
   String get signInWithEmail => _('Sign in with email', 'ईमेल से साइन इन करें');
   String get emailOnlyNote =>
@@ -342,7 +358,7 @@ class S {
   String get goodAfternoon => _('Good afternoon', 'नमस्ते');
   String get goodEvening => _('Good evening', 'शुभ संध्या');
   String get continueLearning => _('CONTINUE LEARNING', 'पढ़ाई जारी रखें');
-  String get coursesForYou => _('Courses for you', 'आपके लिए कोर्स');
+  String get coursesForYou => _('Batches for you', 'आपके लिए बैच');
   String get qaLiveDoubts => _('Live doubts', 'लाइव डाउट');
   String get notEnrolledTitle =>
       _("You haven't enrolled in any course yet", 'आपने अभी कोई कोर्स नहीं लिया है');
@@ -355,11 +371,11 @@ class S {
   String get promo90Title =>
       _('Last attempt to score 90%', '90% लाने का आख़िरी मौका');
   String get promo90Sub => _(
-    'In the last 30 days: important topics, most important questions and a 30-day master plan.',
-    'आख़िरी 30 दिनों में: ज़रूरी टॉपिक, सबसे ज़रूरी प्रश्न और 30 दिन का मास्टर प्लान।',
+    'In the last 35 days: important topics, most important questions and a 35-day master plan.',
+    'आख़िरी 35 दिनों में: ज़रूरी टॉपिक, सबसे ज़रूरी प्रश्न और 35 दिन का मास्टर प्लान।',
   );
   String get qaFreeNotes => _('Free notes', 'मुफ़्त नोट्स');
-  String get qaMyCourses => _('My courses', 'मेरे कोर्स');
+  String get qaMyCourses => _('My Batch', 'मेरा बैच');
   String get qaSupport => _('Support', 'सहायता');
   String get planTitle => _('Your 35-day plan', 'आपकी 35 दिन की योजना');
   String planStartsIn(int n) => n == 1 ? _('Starts tomorrow', 'कल से शुरू') : _('Starts in $n days', '$n दिन में शुरू');
@@ -769,10 +785,10 @@ class S {
   String get wwdPcmBody =>
       _('Physics, Chemistry and Maths for Class 12. Classes from 25 December, 35 days, with premium notes, the most important questions and a subject summary.',
         'कक्षा 12 के लिए भौतिकी, रसायन और गणित। 25 दिसंबर से क्लास, 35 दिन, प्रीमियम नोट्स, सबसे ज़रूरी सवाल और विषय के सारांश के साथ।');
-  String get wwdRecorded => _('Recorded classes, live doubts', 'रिकॉर्डेड क्लास, लाइव डाउट');
+  String get wwdRecorded => _('Recorded classes', 'रिकॉर्डेड क्लास');
   String get wwdRecordedBody => _(
-    'Ajit Sir records every class and takes every live doubt session himself.',
-    'हर क्लास अजीत सर ख़ुद रिकॉर्ड करते हैं और हर लाइव डाउट सेशन ख़ुद लेते हैं।',
+    'Ajit Sir records every class himself, chapter by chapter.',
+    'हर क्लास अजीत सर ख़ुद रिकॉर्ड करते हैं, अध्याय दर अध्याय।',
   );
   String get wwdPriced => _('Priced for every student', 'हर छात्र की पहुँच में');
   String get wwdPricedBody => _('From ₹99 a subject, with a free demo class to try first.', '₹99 से प्रति विषय, पहले आज़माने के लिए मुफ़्त डेमो क्लास।');
@@ -812,5 +828,5 @@ class S {
   // -------------------------------------------------------------- push
   String get pushChannel => _('Class and course updates', 'क्लास और कोर्स अपडेट');
   String get pushChannelBody =>
-      _('Live class reminders, new recordings, notes and replies.', 'लाइव क्लास रिमाइंडर, नई रिकॉर्डिंग, नोट्स और जवाब।');
+      _('New recordings, notes and replies.', 'नई रिकॉर्डिंग, नोट्स और जवाब।');
 }

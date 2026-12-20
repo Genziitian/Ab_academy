@@ -26,6 +26,7 @@ let courses: AdminCourse[] = [
     description: "Full Class 10 syllabus with live classes, recordings and notes.",
     highlights: ["Live classes", "Chapter notes"],
     thumbnailUrl: null,
+    thumbnailRatio: "16:9",
     isPublished: true,
     enrolledCount: 327,
   },
@@ -43,6 +44,7 @@ let courses: AdminCourse[] = [
     description: "Board-pattern Mathematics revision with solved papers.",
     highlights: ["Solved board papers"],
     thumbnailUrl: null,
+    thumbnailRatio: "16:9",
     isPublished: true,
     enrolledCount: 184,
   },
@@ -60,6 +62,7 @@ let courses: AdminCourse[] = [
     description: "",
     highlights: [],
     thumbnailUrl: null,
+    thumbnailRatio: "16:9",
     isPublished: false,
     enrolledCount: 0,
   },
@@ -247,15 +250,22 @@ export const dashboardCounts = () => ({
 // ------------------------------------------------------------------ writes
 
 export function saveCourse(
-  input: Omit<AdminCourse, "id" | "courseCode" | "enrolledCount" | "thumbnailUrl"> & {
+  input: Omit<AdminCourse, "id" | "courseCode" | "enrolledCount" | "thumbnailUrl" | "thumbnailRatio"> & {
     id?: string;
     thumbnailUrl?: string | null;
+    thumbnailRatio?: "16:9" | "1:1";
   },
 ) {
   if (input.id) {
     courses = courses.map((c) =>
       c.id === input.id
-        ? { ...c, ...input, thumbnailUrl: input.thumbnailUrl ?? c.thumbnailUrl, id: c.id }
+        ? {
+            ...c,
+            ...input,
+            thumbnailUrl: input.thumbnailUrl ?? c.thumbnailUrl,
+            thumbnailRatio: input.thumbnailRatio ?? c.thumbnailRatio,
+            id: c.id,
+          }
         : c,
     );
     return input.id;
@@ -264,7 +274,14 @@ export function saveCourse(
   const courseCode = `ABA-C-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   courses = [
     ...courses,
-    { ...input, thumbnailUrl: input.thumbnailUrl ?? null, id, courseCode, enrolledCount: 0 },
+    {
+      ...input,
+      thumbnailUrl: input.thumbnailUrl ?? null,
+      thumbnailRatio: input.thumbnailRatio ?? "16:9",
+      id,
+      courseCode,
+      enrolledCount: 0,
+    },
   ];
   return id;
 }
