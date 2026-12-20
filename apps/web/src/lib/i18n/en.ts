@@ -209,12 +209,12 @@ export const en = {
     statLang: "Your choice of language",
     includedTitle: "What's included",
     deliverables: (n: number, subject: string) => [
-      [`${n * 2} lessons`, `Every ${subject} chapter as a recorded lecture and a practice session.`],
-      ["35-day study plan", "Classes from 25 December, chapters in syllabus order, with revision built in."],
+      ["Score 90% in the last 30 days", `Your last attempt: every ${subject} chapter as a recorded lecture and a practice session (${n * 2} lessons).`],
+      ["Master plan for 30 days", "What to study each day, in syllabus order, with revision built in."],
+      ["Important topics", `The topics that matter most in ${subject}, chapter by chapter.`],
+      ["Most important objective questions", "The objective questions asked most often in the exam."],
+      ["Most important theory questions", "2-mark and 5-mark questions that are asked most, chapter by chapter."],
       ["Premium notes", `Premium notes PDF for every ${subject} chapter.`],
-      ["Most important questions", "What is asked most in the exam, chapter by chapter."],
-      ["Subject summary", `The whole of ${subject} summed up in a few pages, for the last revision.`],
-      ["Doubt support", "Ask under any lecture or bring it to a live doubt session."],
     ] as [string, string][],
     curriculumTitle: "Curriculum",
     curriculumMeta: (ch: number, lec: number, prac: number) =>
