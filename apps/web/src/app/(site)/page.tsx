@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/i18n/config";
 import { courseTitle, subjectName } from "@/lib/i18n/content";
 import { getT } from "@/lib/i18n/server";
 import { requestNow } from "@/lib/now";
-import { APP_SCREENSHOT, BATCH_START, EXAM_DATE, FOUNDERS, QUOTES, RESULTS, SYLLABUS, TEACHER, TOTAL_CHAPTERS, subjectKey } from "@/lib/landing";
+import { APP_SCREENSHOT, BATCH_START, EXAM_DATE, FOUNDERS, QUOTES, RESULTS, TEACHER, TOTAL_CHAPTERS, subjectKey } from "@/lib/landing";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ORDER = ["Physics", "Chemistry", "Maths"];
@@ -27,7 +27,6 @@ function crashCourses(all: Course[]) {
     return {
       course: c,
       key,
-      chapters: key ? SYLLABUS[key].length : (c.chapters ?? 0),
       originalPrice: c.originalPrice && c.originalPrice > c.price ? c.originalPrice : null,
     };
   });
@@ -153,7 +152,7 @@ export default async function HomePage() {
             <p className="max-w-[460px] text-[17px] leading-[1.6] text-ab-ink-2 lg:justify-self-end">{h.coursesLead(from)}</p>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {courses.map(({ course: c, key, chapters, originalPrice }) => {
+            {courses.map(({ course: c, key, originalPrice }) => {
               const name = key ? subjectName(key, locale) : courseTitle(c, locale);
               const art = courseArt(c);
               const poster = hasPoster(c);
@@ -173,7 +172,7 @@ export default async function HomePage() {
                     <h3 className="ab-title mt-1.5 text-2xl">{key ? t.common.crashCourse(name) : name}</h3>
                     <p className="mt-2.5 text-[15px] leading-[1.6] text-ab-ink-2">{h.cardBody(name)}</p>
                     <ul className="mt-5 flex flex-col gap-2 text-[15px] text-ab-ink">
-                      {[chapters ? t.common.chapters(chapters) : null, h.lecturesPlus(LECTURES_PLUS), teacher]
+                      {[h.lecturesPlus(LECTURES_PLUS), t.course.sections[3][0], teacher]
                         .filter(Boolean)
                         .map((line) => (
                           <li key={line} className="flex items-center gap-2.5">

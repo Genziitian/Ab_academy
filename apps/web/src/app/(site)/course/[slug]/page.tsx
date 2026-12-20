@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminManageButton } from "@/components/AdminManageButton";
-import { CurriculumAccordion, FaqList } from "@/components/CurriculumAccordion";
+import { CourseSections, FaqList } from "@/components/CurriculumAccordion";
 import { EnrollButton } from "@/components/LanguagePicker";
 import { Check, Panel, Pill } from "@/components/ui";
 import { fetchCourseBySlug } from "@/lib/catalog";
@@ -32,6 +32,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
   const off = discountPercent(course.price, course.originalPrice);
   const key = course.curriculumSubject ? subjectKey(course.curriculumSubject) : null;
   const chapters = key ? syllabusFor(locale)[key] : (course.curriculum?.map((ch) => ch.title) ?? []);
+  const parts = key ? c.sections.length : 0;
   const subject = key ? subjectName(key, locale) : course.subjects.map((s) => subjectName(s, locale)).join(" · ");
   const title = courseTitle(course, locale);
   const art = courseArt(course);
@@ -39,7 +40,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
   const blurb = locale === "hi" ? (course.hindiBlurb ?? course.description) : course.description;
 
   const stats = [
-    [String(chapters.length || course.lessons), c.statChapters],
+    [String(parts || chapters.length || course.lessons), c.statChapters],
     [String(CRASH_COURSE_DAYS), c.statPlan],
     [c.statEach, c.statEachLabel],
     [t.common.hinglish, c.statLang],
@@ -104,7 +105,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
             </div>
           </section>
 
-          {chapters.length ? <CurriculumAccordion chapters={chapters} subject={subject} /> : null}
+          {parts ? <CourseSections subject={subject} /> : null}
 
           <Panel as="section" className="mt-14 grid items-center gap-6 p-6 sm:grid-cols-[112px_minmax(0,1fr)] sm:p-7">
             {course.teacher === TEACHER.name && TEACHER.photo ? (
