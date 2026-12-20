@@ -93,9 +93,22 @@ export const en = {
   },
 
   home: {
-    eyebrow: "Class 12 · Physics · Chemistry · Maths",
-    title: "Your 35-day study plan.",
-    lead: "Class 12 Physics, Chemistry and Maths — recorded classes, live doubt sessions with Ajit Sir, premium notes, the most important questions and a subject summary, in Hindi or Hinglish.",
+    eyebrow: "Class 12 crash course · Physics · Chemistry · Maths",
+    title: "Last attempt to score 90%.",
+    lead: "The last 35 days before your board exam, with Ajit Sir: a recorded class for every chapter, the important topics, the most important questions and a 35-day master plan. In Hindi or Hinglish.",
+    offerTitle: "What you get in the crash course",
+    offerItems: [
+      "Recorded class for every chapter",
+      "Important topics",
+      "Most important objective questions",
+      "Most important theory questions: 2-mark and 5-mark",
+      "Master plan for 35 days",
+      "Premium notes PDF",
+    ],
+    offerDays: "35 days",
+    offerLength: "Course length",
+    offerPriceLabel: "Per subject, from",
+    offerCta: "Join the crash course",
     meta: (date: string, from: string | null) =>
       [`Classes start ${date}`, from ? `from ${from} a subject` : null, "Hindi or Hinglish"].filter(Boolean) as string[],
     ctaCourses: "See the courses",

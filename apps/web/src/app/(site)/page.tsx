@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PlayBadge } from "@/components/landing/PlayBadge";
 import { ShareButton } from "@/components/landing/ShareButton";
 import { SyllabusExplorer } from "@/components/landing/SyllabusExplorer";
-import { PlanRegister, daysUntil } from "@/components/plan/PlanRegister";
+import { daysUntil } from "@/components/plan/PlanRegister";
 import { Arrow, Check, Eyebrow, Panel, Pill, SectionHead, btn } from "@/components/ui";
 import { listCourses } from "@/lib/catalog";
 import { type Course, courseArt, formatInr } from "@/lib/courses";
@@ -57,7 +57,7 @@ export default async function HomePage() {
 
   return (
     <div className="overflow-x-clip">
-      {/* Hero: one line of promise on the left, the 35-day plan on the right. */}
+      {/* Hero: the promise on the left, what the crash course gives on the right. */}
       <section className={`${container} grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1fr_1fr] lg:gap-16 lg:pb-24 lg:pt-24`}>
         <div>
           <Eyebrow>{h.eyebrow}</Eyebrow>
@@ -83,7 +83,40 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
-        <PlanRegister start={BATCH_START} exam={EXAM_DATE} now={now} t={t} locale={locale} variant="hero" />
+        <Panel className="overflow-hidden p-0">
+          <div className="flex items-center justify-between gap-3 border-b border-ab-rule px-6 py-4 sm:px-7">
+            <h2 className="text-[17px] font-semibold text-ab-ink">{h.offerTitle}</h2>
+            {daysUntil(BATCH_START, now) > 0 ? (
+              <Pill tone="accent" className="shrink-0">{t.plan.startsIn(daysUntil(BATCH_START, now))}</Pill>
+            ) : null}
+          </div>
+          <ul className="m-5 grid gap-3.5 rounded-2xl border-2 border-[#2c7a4b] bg-[#ecf7f0] p-5 sm:m-6 sm:p-6">
+            {h.offerItems.map((item) => (
+              <li key={item} className="flex items-start gap-3 text-[16px] leading-[1.45] text-ab-ink">
+                <Check size={18} className="mt-[3px] text-[#2c7a4b]" />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <dl className="grid grid-cols-3 border-t border-ab-rule">
+            {[
+              [t.plan.classesStart, startShort],
+              [h.offerLength, h.offerDays],
+              ...(from ? [[h.offerPriceLabel, from]] : []),
+            ].map(([label, value], i) => (
+              <div key={label + value} className={`px-5 py-4 sm:px-6 ${i ? "border-l border-ab-rule" : ""}`}>
+                <dt className="text-[13px] text-ab-ink-3">{label}</dt>
+                <dd className="ab-num mt-1 text-[17px] font-medium text-ab-ink">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="border-t border-ab-rule p-5 sm:p-6">
+            <Link href="#courses" className={`${btn.primary} ${btn.lg} w-full justify-center`}>
+              {h.offerCta}
+              <Arrow />
+            </Link>
+          </div>
+        </Panel>
       </section>
 
       {/* How it works */}
