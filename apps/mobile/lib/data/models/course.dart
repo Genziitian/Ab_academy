@@ -115,7 +115,7 @@ class Course {
     this.questionsCount,
     this.thumbnailHue = 214,
     this.thumbnailUrl,
-    this.squareThumbnail = false,
+    this.thumbnailAspect = 16 / 9,
     this.planDay,
     this.categoryIds = const [],
   });
@@ -168,8 +168,9 @@ class Course {
   /// gradient in [thumbnailHue].
   final String? thumbnailUrl;
 
-  /// Card picture shape chosen in the admin panel: square (1:1) or wide (16:9).
-  final bool squareThumbnail;
+  /// Card picture shape (width / height) chosen in the admin panel:
+  /// wide 16:9, square 1:1 or poster 5:7.
+  final double thumbnailAspect;
 
   /// Day of the 35-day plan the student is on, for enrolled crash courses.
   final int? planDay;
@@ -201,7 +202,9 @@ class Course {
   List<Course> courses,
   List<String> studentCategoryIds,
 ) {
-  if (studentCategoryIds.isEmpty) return (recommended: courses, others: const []);
+  if (studentCategoryIds.isEmpty) {
+    return (recommended: courses, others: const []);
+  }
   final mine = studentCategoryIds.toSet();
   final recommended = <Course>[];
   final others = <Course>[];

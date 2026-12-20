@@ -1,3 +1,7 @@
+/** Card picture shape in the app: wide, square or poster. */
+export type ThumbnailRatio = "16:9" | "1:1" | "5:7";
+export const THUMBNAIL_RATIOS: ThumbnailRatio[] = ["16:9", "1:1", "5:7"];
+
 // Types mirror the Supabase schema so the next slice can swap the mock store
 // for real queries without touching the admin UI.
 
@@ -33,7 +37,7 @@ export type AdminCourse = {
   /** Public image URL shown on cards in the app and site; null = gradient. */
   thumbnailUrl: string | null;
   /** Shape of the course card picture in the app: "16:9" or "1:1". */
-  thumbnailRatio: "16:9" | "1:1";
+  thumbnailRatio: ThumbnailRatio;
   isPublished: boolean;
   enrolledCount: number;
 };

@@ -53,15 +53,11 @@ class _Body extends StatelessWidget {
     final bilingual =
         course.language.contains('Hindi') &&
         course.language.contains('English');
-    final language = bilingual ? tx.hindiPlusEnglish : tx.language(course.language);
+    final language = bilingual
+        ? tx.hindiPlusEnglish
+        : tx.language(course.language);
     final teachers = course.teachers.isEmpty
-        ? [
-            Teacher(
-              displayName: tx.faculty,
-              subject: '',
-              yearsExperience: 0,
-            ),
-          ]
+        ? [Teacher(displayName: tx.faculty, subject: '', yearsExperience: 0)]
         : course.teachers;
     final stats = [
       ('${Academy.lecturesPlus}+', tx.statLectures),
@@ -93,7 +89,9 @@ class _Body extends StatelessWidget {
                     child: Stack(
                       children: [
                         AspectRatio(
-                          aspectRatio: 16 / 9,
+                          aspectRatio: course.thumbnailUrl == null
+                              ? 16 / 9
+                              : course.thumbnailAspect,
                           child: CourseThumbnail(
                             url: courseArtwork(course),
                             hue: course.thumbnailHue,
@@ -305,10 +303,7 @@ class _Body extends StatelessWidget {
 
                         if (course.description.isNotEmpty) ...[
                           const SizedBox(height: 22),
-                          Text(
-                            tx.aboutThisCourse,
-                            style: AppText.sectionTitle,
-                          ),
+                          Text(tx.aboutThisCourse, style: AppText.sectionTitle),
                           const SizedBox(height: 8),
                           Text(course.description, style: AppText.body),
                         ],
@@ -456,10 +451,7 @@ class _BottomBar extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      tx.notEnrolledNote,
-                      style: AppText.bodyCompact,
-                    ),
+                    child: Text(tx.notEnrolledNote, style: AppText.bodyCompact),
                   ),
                 ],
               )
@@ -490,7 +482,8 @@ class _BottomBar extends StatelessWidget {
                                       ),
                                 ),
                                 TextSpan(
-                                  text: '  ${tx.percentOffCaps(course.discountPercent)}',
+                                  text:
+                                      '  ${tx.percentOffCaps(course.discountPercent)}',
                                   style: AppText.tabular(
                                     12,
                                     FontWeight.w600,

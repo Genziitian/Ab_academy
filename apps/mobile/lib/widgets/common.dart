@@ -313,7 +313,10 @@ class EmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppRadius.card,
-        border: Border.all(color: AppColors.ruleStrong, style: BorderStyle.solid),
+        border: Border.all(
+          color: AppColors.ruleStrong,
+          style: BorderStyle.solid,
+        ),
       ),
       child: Column(
         children: [
@@ -776,10 +779,15 @@ class CourseThumbnail extends StatelessWidget {
           ),
           if (hasImage)
             url!.startsWith('assets/')
-                ? Image.asset(url!, fit: BoxFit.cover)
+                ? Image.asset(
+                    url!,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                  )
                 : Image.network(
                     url!,
                     fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
           if (hasImage && shade)

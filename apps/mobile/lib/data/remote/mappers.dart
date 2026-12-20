@@ -142,7 +142,11 @@ Course courseFromRow(Json row, {required bool isEnrolled}) {
     rating: null,
     thumbnailHue: (row['thumbnail_hue'] as int?) ?? 214,
     thumbnailUrl: row['thumbnail_url'] as String?,
-    squareThumbnail: row['thumbnail_ratio'] == '1:1',
+    thumbnailAspect: switch (row['thumbnail_ratio']) {
+      '1:1' => 1.0,
+      '5:7' => 5 / 7,
+      _ => 16 / 9,
+    },
     language: (row['language'] as String?) ?? 'Hindi + English',
     categoryIds: ((row['course_categories'] as List?) ?? const [])
         .map((e) => (e as Json)['category_id'] as String?)

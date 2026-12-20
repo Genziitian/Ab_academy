@@ -5,6 +5,7 @@ import type {
   AdminTicket,
   AudienceKind,
   TicketStatus,
+  ThumbnailRatio,
 } from "./types";
 
 // In-memory store for the admin console. Writes persist for the life of the
@@ -253,7 +254,7 @@ export function saveCourse(
   input: Omit<AdminCourse, "id" | "courseCode" | "enrolledCount" | "thumbnailUrl" | "thumbnailRatio"> & {
     id?: string;
     thumbnailUrl?: string | null;
-    thumbnailRatio?: "16:9" | "1:1";
+    thumbnailRatio?: ThumbnailRatio;
   },
 ) {
   if (input.id) {

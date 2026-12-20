@@ -67,6 +67,7 @@ export function CourseForm({
         options={[
           { value: "16:9", label: "Wide — 16:9" },
           { value: "1:1", label: "Square — 1:1" },
+          { value: "5:7", label: "Poster (tall) — 5:7" },
         ]}
         defaultValue={course?.thumbnailRatio ?? "16:9"}
         hint="Upload a picture in the same shape so nothing gets cut off."

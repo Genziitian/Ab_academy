@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteCourse, publicUrl, saveCourse, uploadToBucket, setCourseCategories } from "@/lib/admin/data";
 import { requireFullAdmin } from "@/lib/admin/auth";
+import { THUMBNAIL_RATIOS, type ThumbnailRatio } from "@/lib/admin/types";
 
 export async function saveCourseAction(formData: FormData) {
   await requireFullAdmin();
@@ -31,7 +32,9 @@ export async function saveCourseAction(formData: FormData) {
   const savedId = await saveCourse({
     id: id || undefined,
     thumbnailUrl,
-    thumbnailRatio: formData.get("thumbnailRatio") === "1:1" ? "1:1" : "16:9",
+    thumbnailRatio: (THUMBNAIL_RATIOS as string[]).includes(String(formData.get("thumbnailRatio")))
+      ? (String(formData.get("thumbnailRatio")) as ThumbnailRatio)
+      : "16:9",
     title: String(formData.get("title") ?? "").trim(),
     classLevel: Number(formData.get("classLevel") ?? 10),
     board: String(formData.get("board") ?? ""),

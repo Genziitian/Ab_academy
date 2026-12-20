@@ -13,6 +13,7 @@ import { isDemoMode } from "./auth";
 import { createServerClient } from "@/lib/supabase/server";
 import * as mock from "./mock-store";
 import * as mockExtra from "./mock-extra";
+import { THUMBNAIL_RATIOS, type ThumbnailRatio } from "./types";
 import type {
   AdminBanner,
   AdminCourse,
@@ -163,7 +164,7 @@ export async function listCourses(): Promise<AdminCourse[]> {
     description: row.description ?? "",
     highlights: row.highlights ?? [],
     thumbnailUrl: row.thumbnail_url ?? null,
-    thumbnailRatio: row.thumbnail_ratio === "1:1" ? "1:1" : "16:9",
+    thumbnailRatio: THUMBNAIL_RATIOS.includes(row.thumbnail_ratio) ? row.thumbnail_ratio : "16:9",
     isPublished: row.is_published,
     enrolledCount: row.enrollments?.[0]?.count ?? 0,
   }));
@@ -189,7 +190,7 @@ export async function saveCourse(input: {
   highlights: string[];
   /** undefined keeps the current thumbnail, null removes it. */
   thumbnailUrl?: string | null;
-  thumbnailRatio?: "16:9" | "1:1";
+  thumbnailRatio?: ThumbnailRatio;
   isPublished: boolean;
 }): Promise<string> {
   if (isDemoMode()) return mock.saveCourse(input);

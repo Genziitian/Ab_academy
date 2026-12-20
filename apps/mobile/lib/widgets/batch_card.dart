@@ -37,7 +37,8 @@ class BatchCard extends StatelessWidget {
         ? 'HINDI + ENGLISH'
         : course.language.toUpperCase();
     final subject = [
-      if (course.subjects.isNotEmpty) course.subjects.map(tx.subject).join(' · '),
+      if (course.subjects.isNotEmpty)
+        course.subjects.map(tx.subject).join(' · '),
       tx.lecturesPlus(Academy.lecturesPlus),
     ].join('  ·  ');
     final start = Academy.batchStart;
@@ -57,7 +58,7 @@ class BatchCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AspectRatio(
-              aspectRatio: course.squareThumbnail ? 1 : 16 / 9,
+              aspectRatio: course.thumbnailAspect,
               child: CourseThumbnail(
                 url: courseArtwork(course),
                 hue: course.thumbnailHue,
@@ -196,14 +197,15 @@ class BatchCard extends StatelessWidget {
                                         const SizedBox(width: 6),
                                         Text(
                                           formatRupees(course.originalPriceInr),
-                                          style: AppText.tabular(
-                                            13.5,
-                                            FontWeight.w400,
-                                            color: AppColors.textMuted,
-                                          ).copyWith(
-                                            decoration:
-                                                TextDecoration.lineThrough,
-                                          ),
+                                          style:
+                                              AppText.tabular(
+                                                13.5,
+                                                FontWeight.w400,
+                                                color: AppColors.textMuted,
+                                              ).copyWith(
+                                                decoration:
+                                                    TextDecoration.lineThrough,
+                                              ),
                                         ),
                                       ],
                                     ],
