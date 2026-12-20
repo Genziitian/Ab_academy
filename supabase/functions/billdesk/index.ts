@@ -39,6 +39,7 @@
 // user token; "create" and "status" check the caller's token themselves.
 
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { isServiceCaller } from "../_shared/service_caller.ts";
 import { PLAY_API, playConfigured, playToken } from "../_shared/google_play.ts";
 import { INDIA_STATES } from "../_shared/india_states.ts";
 import { readJws as read, signJws as sign } from "../_shared/billdesk_jws.ts";
@@ -395,7 +396,7 @@ async function webhook(req: Request) {
 }
 
 async function reportPending(req: Request) {
-  if (req.headers.get("Authorization") !== `Bearer ${SERVICE_ROLE}`) return json({ error: "Forbidden." }, 403);
+  if (!(await isServiceCaller(req))) return json({ error: "Forbidden." }, 403);
   const db = admin();
   const { data } = await db
     .from("orders")
@@ -410,7 +411,7 @@ async function reportPending(req: Request) {
 }
 
 async function refund(req: Request, body: Record<string, unknown>) {
-  if (req.headers.get("Authorization") !== `Bearer ${SERVICE_ROLE}`) return json({ error: "Forbidden." }, 403);
+  if (!(await isServiceCaller(req))) return json({ error: "Forbidden." }, 403);
   const db = admin();
   const { data: order } = await db
     .from("orders")

@@ -135,7 +135,12 @@ an **Android** OAuth client:
 |---|---|
 | Release (`~/aba-upload.jks`) | `A1:58:98:52:FF:A1:57:AB:2F:50:59:25:61:68:C3:81:6B:DE:9A:87` |
 | Debug (`~/.android/debug.keystore`, this machine) | `7C:71:E4:FB:C1:E9:04:8B:4C:D5:DC:8A:09:D1:FA:83:AD:B7:7A:A0` |
-| Play Store (App signing key, Play Console → App integrity) | `F8:43:C3:E7:0C:68:4B:16:BE:B2:D4:29:C1:9B:C6:AD:90:1C:1A:D8` |
+| Play Store (Google's app signing key, read from a Play-installed copy on 18 Dec 2026) | `BB:D6:71:83:19:BC:23:1E:BA:F1:1E:D6:5A:55:14:80:96:84:BF:8B` |
+
+Check a Play key against an installed copy (`adb shell pm path …`, then
+`apksigner verify --print-certs`), not only Play Console: a client was first
+created with a wrong SHA-1 (`F8:43:…`) and sign-in failed with "[16] Account
+reauth failed" until the `BB:D6:…` client was added.
 
 No code change or rebuild is needed afterwards; the client can take a few
 minutes to take effect. Until it exists, Google answers

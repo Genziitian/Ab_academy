@@ -27,6 +27,7 @@
 // with the service-role key; "verify" checks the caller's token itself.
 
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { isServiceCaller } from "../_shared/service_caller.ts";
 import { PLAY_API as API, playConfigured, playToken as googleToken } from "../_shared/google_play.ts";
 
 // The apps this function serves, comma-separated. The app says which one it is.
@@ -166,10 +167,11 @@ async function enrol(db: SupabaseClient, studentId: string, courseId: string) {
 }
 
 async function syncRefunds(req: Request) {
-  if (req.headers.get("Authorization") !== `Bearer ${SERVICE_ROLE}`) return json({ ok: false }, 401);
+  if (!(await isServiceCaller(req))) return json({ ok: false }, 401);
   const db = admin();
   const auth = { Authorization: `Bearer ${await googleToken()}` };
-  const since = Date.now() - 30 * 24 * 3600_000;
+  // Google keeps voided purchases for 30 days and refuses an older start.
+  const since = Date.now() - 29 * 24 * 3600_000;
   let revoked = 0;
   for (const pkg of PACKAGES) {
     let pageToken = "";
@@ -179,7 +181,10 @@ async function syncRefunds(req: Request) {
       url.searchParams.set("maxResults", "1000");
       if (pageToken) url.searchParams.set("token", pageToken);
       const res = await fetch(url, { headers: auth });
-      if (!res.ok) return json({ ok: false, error: `Google Play returned ${res.status}.` }, 502);
+      if (!res.ok) {
+        const reason = (await res.text()).slice(0, 300);
+        return json({ ok: false, error: `Google Play returned ${res.status}: ${reason}` }, 502);
+      }
       const body = await res.json();
       for (const v of body.voidedPurchases ?? []) {
         const { data } = await db.rpc("revoke_play_order", { p_purchase_token: v.purchaseToken });
