@@ -39,7 +39,7 @@ const en: Record<LegalKey, LegalDoc> = {
             "To sign you in and keep your account secure.",
             "To give you the courses you bought and remember where you left off.",
             "To answer your doubts and support requests.",
-            "To send notices about your classes, such as a new lecture or a doubt session.",
+            "To send notices about your classes, such as a new lecture or a change of class dates.",
             "To protect our course content: your phone number or student code is shown faintly on videos and notes as a watermark.",
             "To keep transaction records that Indian tax law requires.",
           ],
@@ -110,7 +110,7 @@ const en: Record<LegalKey, LegalDoc> = {
       {
         heading: "Courses and access",
         body: [
-          "Each course gives you access to its recorded classes, live doubt sessions, notes and practice questions for the period shown on the course page. Class dates, lectures and teachers may change; we will tell you in the app when they do.",
+          "Each course gives you access to its recorded classes, notes and practice questions for the period shown on the course page. Class dates, lectures and teachers may change; we will tell you in the app when they do.",
           "We teach to the Class 12 syllabus, but we cannot promise any particular marks or result.",
         ],
       },
@@ -264,7 +264,7 @@ const hi: Record<LegalKey, LegalDoc> = {
             "आपको साइन इन कराने और अकाउंट सुरक्षित रखने के लिए।",
             "आपके ख़रीदे कोर्स देने और यह याद रखने के लिए कि आपने कहाँ तक पढ़ा।",
             "आपके डाउट और सहायता अनुरोधों का जवाब देने के लिए।",
-            "आपकी क्लास से जुड़ी सूचनाएँ भेजने के लिए, जैसे नया लेक्चर या डाउट सेशन।",
+            "आपकी क्लास से जुड़ी सूचनाएँ भेजने के लिए, जैसे नया लेक्चर या क्लास की तारीख़ में बदलाव।",
             "कोर्स सामग्री की सुरक्षा के लिए: वीडियो और नोट्स पर आपका फ़ोन नंबर या स्टूडेंट कोड हल्के वॉटरमार्क के रूप में दिखता है।",
             "भारतीय कर क़ानून के अनुसार लेन-देन का रिकॉर्ड रखने के लिए।",
           ],
@@ -335,7 +335,7 @@ const hi: Record<LegalKey, LegalDoc> = {
       {
         heading: "कोर्स और एक्सेस",
         body: [
-          "हर कोर्स में, कोर्स पेज पर बताई गई अवधि तक, उसकी रिकॉर्डेड क्लास, लाइव डाउट सेशन, नोट्स और अभ्यास के सवाल मिलते हैं। क्लास की तारीख़, लेक्चर और शिक्षक बदल सकते हैं; बदलने पर हम ऐप में बताएँगे।",
+          "हर कोर्स में, कोर्स पेज पर बताई गई अवधि तक, उसकी रिकॉर्डेड क्लास, नोट्स और अभ्यास के सवाल मिलते हैं। क्लास की तारीख़, लेक्चर और शिक्षक बदल सकते हैं; बदलने पर हम ऐप में बताएँगे।",
           "हम कक्षा 12 के सिलेबस के अनुसार पढ़ाते हैं, लेकिन किसी ख़ास अंक या रिज़ल्ट का वादा नहीं कर सकते।",
         ],
       },

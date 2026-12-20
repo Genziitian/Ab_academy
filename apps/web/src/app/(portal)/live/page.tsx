@@ -1,14 +1,16 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PortalTopbar } from "@/components/portal/PortalTopbar";
 import { Pill, btn } from "@/components/ui";
 import { formatDate, formatTime } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/server";
-import { BATCH_START, batchStarted } from "@/lib/landing";
+import { BATCH_START, LIVE_CLASSES, batchStarted } from "@/lib/landing";
 import { getUpcomingClasses } from "@/lib/portal/live";
 
 export const metadata = { title: "Live classes" };
 
 export default async function LivePage() {
+  if (!LIVE_CLASSES) redirect("/dashboard");
   const [classes, { t, locale }] = await Promise.all([getUpcomingClasses(20), getT()]);
   const p = t.portal;
   const started = batchStarted();

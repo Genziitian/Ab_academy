@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     template: "%s | Akhand Bharat Academy",
   },
   description:
-    "Class 12 crash courses — recorded classes, live doubt sessions with Ajit Sir, premium notes, the most important questions and a subject summary in Hindi & Hinglish.",
+    "Class 12 crash courses — recorded classes with Ajit Sir, premium notes, the most important questions and a subject summary in Hindi & Hinglish.",
 };
 
 // The single root layout. Each route group — (site), (portal), (focus) and

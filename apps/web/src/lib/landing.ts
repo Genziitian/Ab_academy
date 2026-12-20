@@ -12,7 +12,7 @@ export const TEACHER = {
   name: "Ajit Sir",
   subjects: "Physics · Chemistry · Maths",
   years: 10,
-  bio: "One teacher for all three subjects, so concepts connect across Physics, Chemistry and Maths. Ajit Sir records every class and takes every live doubt session himself.",
+  bio: "One teacher for all three subjects, so concepts connect across Physics, Chemistry and Maths. Ajit Sir records every class himself.",
   /** Put a portrait at apps/web/public/images/ajit-sir.jpg and set this. */
   photo: "/images/ajit-sir.jpg" as string | null,
 };
@@ -86,7 +86,7 @@ export function subjectKey(subject: string): SubjectKey | null {
 
 export const FEATURES = [
   ["Recorded classes", "Every chapter as a recorded class. Pause, rewind and rewatch as often as you need."],
-  ["Live doubt sessions", "Bring your questions to live sessions with Ajit Sir and get them solved on the spot."],
+  ["35-day master plan", "What to study each day until the exam, with revision built in."],
   ["Premium notes + subject summary", "Premium notes for every chapter, and the whole subject summed up for the last revision."],
   ["Most important questions", "What is asked most in the exam, chapter by chapter."],
 ] as const;
@@ -94,10 +94,10 @@ export const FEATURES = [
 export const FAQS = [
   ["What language is it taught in?", "Hinglish: Hindi with English terms. Every course is one batch for everyone, so Hindi-medium and English-medium students learn together."],
   ["When do classes start?", "Friday, 25 December 2026. Enrol before then and the first classes are waiting in your account on day one."],
-  ["Are classes live or recorded?", "Classes are recorded so you can watch at your own time and rewatch anytime. Doubts are solved live in regular doubt sessions."],
+  ["Are classes live or recorded?", "Classes are recorded so you can watch at your own time and rewatch anytime."],
   ["Where do I ask doubts?", "Under each lecture. Your question goes to the teacher’s doubt queue and you get a notification when it is answered."],
   ["How do I pay?", "UPI, cards or netbanking through Razorpay. The course unlocks on your account as soon as payment goes through."],
-  ["Can I study on my phone?", "Yes. The app uses the same account as the website. Sign in with Google and your courses, notes and doubt sessions are there."],
+  ["Can I study on my phone?", "Yes. The app uses the same account as the website. Sign in and your courses and notes are there."],
   ["How much does a course cost?", "Each subject is a separate crash course. Take Physics, Chemistry or Maths on its own, or all three."],
   ["Is anything free?", "A free demo course and chapter notes. Create an account, no payment needed."],
 ] as const;
@@ -144,3 +144,6 @@ export const APP_SCREENSHOT = "/images/app-home.png";
 export function batchStarted() {
   return Date.now() >= BATCH_START.getTime();
 }
+
+/** Live classes are off for now: no Live page, menu link or dashboard panel. */
+export const LIVE_CLASSES = false;

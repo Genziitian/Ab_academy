@@ -6,7 +6,7 @@ import { CurriculumAccordion, FaqList } from "@/components/CurriculumAccordion";
 import { EnrollButton } from "@/components/LanguagePicker";
 import { Check, Panel, Pill } from "@/components/ui";
 import { fetchCourseBySlug } from "@/lib/catalog";
-import { CRASH_COURSE_DAYS, courseArt, discountPercent, formatInr, getCourse, initials } from "@/lib/courses";
+import { CRASH_COURSE_DAYS, courseArt, discountPercent, formatInr, getCourse, hasPoster, initials } from "@/lib/courses";
 import { courseTitle, subjectName, syllabusFor, validityText } from "@/lib/i18n/content";
 import { getT } from "@/lib/i18n/server";
 import { CONTACT, TEACHER, subjectKey } from "@/lib/landing";
@@ -77,7 +77,13 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
             ))}
           </dl>
 
-          {art ? (
+          {art && hasPoster(course) ? (
+            <div className="mt-8 rounded-2xl bg-ab-tray p-4 sm:p-6">
+              <div className="relative mx-auto aspect-[5/7] w-full max-w-[420px] overflow-hidden rounded-xl shadow-[0_12px_32px_-12px_rgba(23,21,17,0.35)]">
+                <Image src={art} alt={title} fill priority sizes="420px" className="object-cover" />
+              </div>
+            </div>
+          ) : art ? (
             <div className="relative mt-8 aspect-[16/7] overflow-hidden rounded-2xl bg-ab-tray">
               <Image src={art} alt="" fill priority sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" />
             </div>
@@ -118,7 +124,6 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 {[
                   [c.years(TEACHER.years), c.teacherYears],
                   ["3", c.teacherSubjects],
-                  [c.live, c.teacherLive],
                 ].map(([value, label]) => (
                   <div key={label}>
                     <dd className="ab-num text-lg font-medium text-ab-ink">{value}</dd>

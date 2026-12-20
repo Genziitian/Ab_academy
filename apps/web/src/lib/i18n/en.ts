@@ -55,7 +55,7 @@ export const en = {
   },
 
   footer: {
-    tagline: "Class 12 crash courses. Recorded classes and live doubt sessions with Ajit Sir.",
+    tagline: "Class 12 crash courses. Recorded classes and premium notes with Ajit Sir.",
     coursesTitle: "Crash courses",
     academyTitle: "Academy",
     visitTitle: "Visit & support",
@@ -115,12 +115,12 @@ export const en = {
     ctaDemo: "Watch the free demo",
 
     howEyebrow: "How it works",
-    howTitle: "Watch anytime. Ask live.",
+    howTitle: "Watch anytime. Revise smart.",
     howLead:
-      "Every chapter is a recorded class you can pause, rewind and rewatch. When you're stuck, bring the question to a live doubt session and get it solved there.",
+      "Every chapter is a recorded class you can pause, rewind and rewatch. Then revise with premium notes and the most important questions.",
     features: [
       ["Recorded classes", "Every chapter as a recorded class. Pause, rewind and rewatch as often as you need."],
-      ["Live doubt sessions", "Bring your questions to live sessions with Ajit Sir and get them solved on the spot."],
+      ["35-day master plan", "What to study each day until the exam, with revision built in."],
       ["Premium notes + subject summary", "Premium notes for every chapter, and the whole subject summed up for the last revision."],
       ["Most important questions", "What is asked most in the exam, chapter by chapter."],
     ] as [string, string][],
@@ -129,7 +129,7 @@ export const en = {
     syllabusTitle: "Every chapter, in syllabus order.",
     syllabusHint: "Choose a chapter to see what's included",
     chapter: "Chapter",
-    included: ["Recorded class", "Live doubt session", "Premium notes + most important questions"],
+    included: ["Recorded class", "Practice session", "Premium notes + most important questions"],
     includedValue: "Included",
 
     coursesEyebrow: "Courses",
@@ -137,10 +137,9 @@ export const en = {
     coursesLead: (from: string | null) =>
       `Take only what you need. Every subject is its own Class 12 crash course${from ? `, from ${from}` : ""}.`,
     cardBody: (subject: string) =>
-      `Every Class 12 ${subject} chapter: one recorded lecture and one practice session, plus live doubt sessions.`,
+      `Every Class 12 ${subject} chapter: one recorded lecture and one practice session, plus the most important questions.`,
     lecturePractice: "Lecture + practice",
-    liveDoubts: "Live doubt sessions",
-    lecturesPlus: (n: number) => `${n}+ lectures`,
+        lecturesPlus: (n: number) => `${n}+ lectures`,
     starts: (date: string) => `Starts ${date}`,
     batch: "Batch 2027",
 
@@ -148,7 +147,7 @@ export const en = {
     includedLead: "One course per subject, chapter by chapter.",
     includedItems: [
       "Recorded classes",
-      "Live doubts",
+      "35-day master plan",
       "Practice every chapter",
       "Premium notes",
       "Most important questions",
@@ -160,7 +159,7 @@ export const en = {
     teacherEyebrow: "Your teacher",
     teacherSubjects: "Physics · Chemistry · Maths",
     teacherBio:
-      "One teacher for all three subjects, so concepts connect across Physics, Chemistry and Maths. Ajit Sir records every class and takes every live doubt session himself.",
+      "One teacher for all three subjects, so concepts connect across Physics, Chemistry and Maths. Ajit Sir records every class himself.",
     teacherYears: "years of teaching",
     teacherSubjectsLabel: "subjects, one teacher",
     teacherChapters: "Class 12 chapters",
@@ -168,7 +167,7 @@ export const en = {
     appEyebrow: "The app",
     appTitle: "Your classroom fits in your pocket.",
     appLead:
-      "Sign in with Google, watch recorded classes, join live doubt sessions and read notes — on the same account as the website.",
+      "Sign in, watch recorded classes and read notes — on the same account as the website.",
     appAlt: "The AB Academy app home screen",
 
     aboutEyebrow: "About us",
@@ -182,10 +181,10 @@ export const en = {
     faqs: [
       ["What language is it taught in?", "Hinglish: Hindi with English terms. Every course is one batch for everyone, so Hindi-medium and English-medium students learn together."],
       ["When do classes start?", "Friday, 25 December 2026. Enrol before then and the first classes are waiting in your account on day one."],
-      ["Are classes live or recorded?", "Classes are recorded, so you can watch at your own time and rewatch anytime. Doubts are solved live in regular doubt sessions."],
-      ["Where do I ask doubts?", "Under each lecture, or in a live doubt session. You get a notification when your doubt is answered."],
+      ["Are classes live or recorded?", "Classes are recorded, so you can watch at your own time and rewatch anytime."],
+      ["Where do I ask doubts?", "Under each lecture. You get a notification when your doubt is answered."],
       ["How do I pay?", "UPI, cards or net banking through Razorpay. The course unlocks on your account as soon as the payment goes through."],
-      ["Can I study on my phone?", "Yes. The app uses the same account as the website. Sign in and your courses, notes and doubt sessions are there."],
+      ["Can I study on my phone?", "Yes. The app uses the same account as the website. Sign in and your courses and notes are there."],
       ["How much does a course cost?", "Each subject is a separate crash course. Take Physics, Chemistry or Maths on its own, or all three."],
       ["Is anything free?", "A free demo course and chapter notes. Create an account — no payment needed."],
     ] as [string, string][],
@@ -204,7 +203,7 @@ export const en = {
 
   catalog: {
     title: "Class 12 crash courses",
-    lead: "Recorded lectures, live doubt sessions, premium notes, the most important questions and a subject summary — one course per subject.",
+    lead: "Recorded lectures, premium notes, the most important questions and a subject summary — one course per subject.",
     all: "All",
     count: (shown: number, total: number) => `${shown} of ${total}`,
     empty: "No courses for this subject yet.",
@@ -243,7 +242,6 @@ export const en = {
     teacherEyebrow: "Founder & teacher",
     teacherYears: "Teaching",
     teacherSubjects: "Subjects",
-    teacherLive: "Doubt sessions",
     years: (n: number) => `${n} yrs`,
     live: "Live",
     faqTitle: "Questions",
@@ -269,7 +267,7 @@ export const en = {
     eyebrow: "About us",
     title: "A small academy with one job: help you study Class 12 well.",
     lead:
-      "Akhand Bharat Academy teaches Class 12 students through recorded lectures, live doubt sessions and chapter notes, so every student knows what to study next.",
+      "Akhand Bharat Academy teaches Class 12 students through recorded lectures and chapter notes, so every student knows what to study next.",
     p1: "Right now we focus on Class 12 crash courses in Physics, Chemistry and Maths. More classes and subjects will follow under the same academy.",
     quote: "हमारा लक्ष्य है कि हर छात्र को साफ़ पता हो कि आगे क्या पढ़ना है — बिना उलझन के।",
     p2: "Hindi-medium and Hinglish learners get the same simple path: pick your subject, watch the lectures, revise with notes, and ask when you're stuck.",
@@ -293,7 +291,6 @@ export const en = {
     includedTitle: "In every course",
     included: [
       "Ask doubts under every lecture",
-      "Live doubt sessions",
       "Chapter notes in a secure viewer",
       "Pick up where you left off",
     ],
@@ -373,7 +370,7 @@ export const en = {
   login: {
     panelHindi: "आज शुरू करें — कल का आत्मविश्वास बनाएँ।",
     panelTitle: "Your 35-day study plan.",
-    panelPoints: ["Recorded classes for every chapter", "Live doubt sessions with Ajit Sir", "Premium notes, most important questions and a subject summary"],
+    panelPoints: ["Recorded classes for every chapter", "A 35-day master plan", "Premium notes, most important questions and a subject summary"],
     title: "Log in or sign up",
     sub: "Use WhatsApp, Google or email. New here? Your account is made automatically.",
     subGoogle: "Use your Google account — new students get an account automatically.",
@@ -489,7 +486,7 @@ export const en = {
     withIn: (teacher: string, lang: string) => `with ${teacher} · in ${lang}`,
     includes: (teacher: string, validity: string) => [
       "1 lecture + 1 practice session per chapter",
-      `Live doubt sessions with ${teacher}`,
+      "A 35-day master plan",
       "Premium notes and the most important questions",
       "Subject summary for the last revision",
       "On the website and the AB Academy app",

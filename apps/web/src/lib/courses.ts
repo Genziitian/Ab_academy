@@ -55,6 +55,10 @@ export type Course = {
   tagline?: string;
   badge?: string;
   thumbnailHue: number;
+  /** Picture uploaded in the admin panel (a poster for the crash courses). */
+  thumbnailUrl?: string;
+  /** Its shape: "16:9", "1:1" or "5:7" (tall poster). */
+  thumbnailRatio?: string;
   isPublished?: boolean;
   bestseller?: boolean;
 };
@@ -162,7 +166,7 @@ const ajit = {
   teacher: "Ajit Sir",
   teacherTitle: "Physics · Chemistry · Maths",
   teacherBio:
-    "One teacher for all three subjects, so concepts connect across Physics, Chemistry and Maths. Ajit Sir records every class and takes every live doubt session himself.",
+    "One teacher for all three subjects, so concepts connect across Physics, Chemistry and Maths. Ajit Sir records every class himself.",
 };
 
 export const courses: Course[] = [
@@ -293,7 +297,8 @@ const THUMBNAIL_PAIRS = [
 ];
 
 /** Bundled subject art for single-subject PCM courses and the free demo. */
-export function courseArt(course: Pick<Course, "subjects" | "price">): string | null {
+export function courseArt(course: Pick<Course, "subjects" | "price"> & { thumbnailUrl?: string }): string | null {
+  if (course.thumbnailUrl) return course.thumbnailUrl;
   if (course.price === 0) return "/images/courses/demo.png";
   if (course.subjects.length !== 1) return null;
   const s = course.subjects[0].toLowerCase();
@@ -301,6 +306,11 @@ export function courseArt(course: Pick<Course, "subjects" | "price">): string | 
   if (s === "chemistry") return "/images/courses/chemistry.png";
   if (s === "mathematics" || s === "maths") return "/images/courses/maths.png";
   return null;
+}
+
+/** True when the course picture is a tall poster that must not be cropped. */
+export function hasPoster(course: { thumbnailUrl?: string; thumbnailRatio?: string }): boolean {
+  return Boolean(course.thumbnailUrl) && course.thumbnailRatio === "5:7";
 }
 
 export function thumbnailGradient(hue: number) {

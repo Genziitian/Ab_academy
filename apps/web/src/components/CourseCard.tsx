@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Panel, btn } from "@/components/ui";
-import { type Course, courseArt, discountPercent, formatInr } from "@/lib/courses";
+import { type Course, courseArt, discountPercent, formatInr, hasPoster } from "@/lib/courses";
 import type { Locale } from "@/lib/i18n/config";
 import { courseTitle } from "@/lib/i18n/content";
 import type { Dict } from "@/lib/i18n/dictionaries";
@@ -15,8 +15,8 @@ export function CourseCard({ course, t, locale }: { course: Course; t: Dict; loc
 
   return (
     <Panel as="article" className="flex flex-col overflow-hidden transition-colors hover:border-ab-rule-strong">
-      <Link href={href} className="relative block aspect-[16/8] bg-ab-tray" tabIndex={-1} aria-hidden>
-        {art ? <Image src={art} alt="" fill sizes="(min-width: 1280px) 380px, 50vw" className="object-cover" /> : null}
+      <Link href={href} className={`relative block bg-ab-tray ${hasPoster(course) ? "aspect-[5/7]" : "aspect-[16/8]"}`} tabIndex={-1} aria-hidden>
+        {art ? <Image src={art} alt="" fill sizes="(min-width: 1280px) 380px, 50vw" className="object-cover object-top" /> : null}
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-[13px] text-ab-ink-3">

@@ -6,7 +6,7 @@ import { SyllabusExplorer } from "@/components/landing/SyllabusExplorer";
 import { daysUntil } from "@/components/plan/PlanRegister";
 import { Arrow, Check, Eyebrow, Panel, Pill, SectionHead, btn } from "@/components/ui";
 import { listCourses } from "@/lib/catalog";
-import { type Course, LECTURES_PLUS, courseArt, formatInr } from "@/lib/courses";
+import { type Course, LECTURES_PLUS, courseArt, formatInr, hasPoster } from "@/lib/courses";
 import { formatDate } from "@/lib/i18n/config";
 import { courseTitle, subjectName } from "@/lib/i18n/content";
 import { getT } from "@/lib/i18n/server";
@@ -156,12 +156,13 @@ export default async function HomePage() {
             {courses.map(({ course: c, key, chapters, originalPrice }) => {
               const name = key ? subjectName(key, locale) : courseTitle(c, locale);
               const art = courseArt(c);
+              const poster = hasPoster(c);
               return (
                 <Panel as="article" key={c.slug} className="group flex flex-col overflow-hidden transition-colors hover:border-ab-rule-strong">
-                  <div className="relative aspect-[16/7] bg-ab-tray">
-                    {art ? <Image src={art} alt="" fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" /> : null}
+                  <div className={`relative bg-ab-tray ${poster ? "aspect-[5/7]" : "aspect-[16/7]"}`}>
+                    {art ? <Image src={art} alt="" fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover object-top" /> : null}
                     <div className="absolute inset-x-4 top-4 flex items-start justify-between">
-                      <Pill tone="ink" className="!h-6 !text-xs">{h.batch}</Pill>
+                      {poster ? <span /> : <Pill tone="ink" className="!h-6 !text-xs">{h.batch}</Pill>}
                       <ShareButton path={`/course/${c.slug}`} title={courseTitle(c, locale)} />
                     </div>
                   </div>

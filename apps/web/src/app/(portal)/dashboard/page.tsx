@@ -8,7 +8,7 @@ import { PlanRegister, daysUntil } from "@/components/plan/PlanRegister";
 import { Arrow, Pill, Tray, btn } from "@/components/ui";
 import { formatDate, formatDateTime, formatTime, istHour } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/server";
-import { BATCH_START, CONTACT, EXAM_DATE, PLAY_STORE_URL, batchStarted } from "@/lib/landing";
+import { BATCH_START, CONTACT, EXAM_DATE, LIVE_CLASSES, PLAY_STORE_URL, batchStarted } from "@/lib/landing";
 import { requestNow } from "@/lib/now";
 import { getMyCourses, getUpcomingClasses } from "@/lib/portal/live";
 import { getStudent } from "@/lib/portal/student";
@@ -31,7 +31,7 @@ export default async function DashboardPage() {
     getT(),
     getStudent(),
     getMyCourses(),
-    getUpcomingClasses(6),
+    LIVE_CLASSES ? getUpcomingClasses(6) : Promise.resolve([]),
     listCourses(),
     getCourseCategoryMap(),
   ]);
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
 
       <div className="flex flex-col gap-6 px-4 pb-16 pt-5 sm:px-8">
         {/* Stat trays */}
-        <section className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+        <section className={`grid grid-cols-2 gap-2.5 sm:gap-3 ${LIVE_CLASSES ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
           <Tray label={p.tileCourses}>
             <p className="flex items-baseline gap-2">
               <span className="ab-fig text-[40px] font-medium leading-none">{courses.length}</span>
@@ -100,6 +100,7 @@ export default async function DashboardPage() {
             </div>
           </Tray>
 
+          {LIVE_CLASSES ? (
           <Tray label={p.tileLive}>
             <p className="flex items-baseline gap-2">
               <span className="ab-fig text-[40px] font-medium leading-none">{classes.length}</span>
@@ -110,6 +111,7 @@ export default async function DashboardPage() {
               <TileLink href="/live">{p.viewLink}</TileLink>
             </div>
           </Tray>
+          ) : null}
 
           <Tray label={p.tileExam} aside={t.plan.expected}>
             <p className="flex items-baseline gap-2">
@@ -126,9 +128,10 @@ export default async function DashboardPage() {
         </section>
 
         {/* Plan + next live class */}
-        <section className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+        <section className={`grid gap-4 ${LIVE_CLASSES ? "xl:grid-cols-[1.35fr_1fr]" : ""}`}>
           <PlanRegister start={BATCH_START} exam={EXAM_DATE} now={now} t={t} locale={locale} title={t.plan.yourPlan} compact />
 
+          {LIVE_CLASSES ? (
           <div className="flex flex-col rounded-[22px] border border-ab-rule bg-ab-panel p-5 sm:p-6">
             {next ? (
               <>
@@ -190,6 +193,7 @@ export default async function DashboardPage() {
               </>
             )}
           </div>
+          ) : null}
         </section>
 
         {/* Courses */}

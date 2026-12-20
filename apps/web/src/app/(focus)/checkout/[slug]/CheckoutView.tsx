@@ -181,7 +181,7 @@ export function CheckoutView({ enrolled, student, course }: Props) {
           <section className="mt-8 overflow-hidden rounded-2xl border border-ab-rule bg-ab-panel">
             <div className="flex gap-4 p-5 sm:gap-5 sm:p-6">
               <div className="relative size-[84px] shrink-0 overflow-hidden rounded-xl bg-ab-tray sm:size-[96px]">
-                {course.art ? <Image src={course.art} alt="" fill sizes="96px" className="object-cover" /> : null}
+                {course.art ? <Image src={course.art} alt="" fill sizes="96px" className="object-cover object-top" /> : null}
               </div>
               <div className="min-w-0">
                 <p className="text-[13px] text-ab-ink-3">{c.meta}</p>

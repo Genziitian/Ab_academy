@@ -18,6 +18,8 @@ type CourseRow = {
   class_level: number;
   language: string;
   thumbnail_hue: number;
+  thumbnail_url: string | null;
+  thumbnail_ratio: string | null;
   price_inr: number;
   original_price_inr: number | null;
   rating: number;
@@ -80,6 +82,8 @@ function mapRow(row: CourseRow): Course {
     classLevel: row.class_level as CourseClass,
     language: row.language,
     thumbnailHue: row.thumbnail_hue,
+    thumbnailUrl: row.thumbnail_url ?? undefined,
+    thumbnailRatio: row.thumbnail_ratio ?? undefined,
     price: row.price_inr,
     originalPrice: row.original_price_inr ?? undefined,
     rating: Number(row.rating),
@@ -94,7 +98,7 @@ function mapRow(row: CourseRow): Course {
 
 const selectFields = `
   id, slug, title, description, board, class_level, language,
-  thumbnail_hue, price_inr, original_price_inr, rating, lessons_count,
+  thumbnail_hue, thumbnail_url, thumbnail_ratio, price_inr, original_price_inr, rating, lessons_count,
   highlights, subjects, is_published,
   course_teachers ( is_primary, teachers ( display_name ) ),
   course_batches ( name )

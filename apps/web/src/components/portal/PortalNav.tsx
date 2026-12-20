@@ -19,6 +19,7 @@ import {
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Initials } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
+import { LIVE_CLASSES } from "@/lib/landing";
 
 export type NavStudent = { name: string; initials: string; summary: string };
 
@@ -30,7 +31,7 @@ function useGroups() {
       links: [
         { href: "/dashboard", label: p.home, Icon: DashboardIcon },
         { href: "/my-courses", label: p.myCourses, Icon: BookIcon, also: ["/lecture"] },
-        { href: "/live", label: p.live, Icon: LiveIcon },
+        ...(LIVE_CLASSES ? [{ href: "/live", label: p.live, Icon: LiveIcon }] : []),
         { href: "/materials", label: p.notes, Icon: NotesIcon },
       ],
     },
