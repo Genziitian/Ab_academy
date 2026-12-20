@@ -157,7 +157,7 @@ class _ContinueCard extends ConsumerWidget {
     if (!async.hasValue) return const SizedBox.shrink();
     // The free demo doesn't count as an enrolment.
     final mine = async.value!.where((c) => c.priceInr > 0).toList();
-    if (mine.isEmpty) return const _ExploreCard();
+    if (mine.isEmpty) return const SizedBox.shrink();
     final course = mine.first;
     final progress = course.progressPercent.clamp(0, 100);
     return Padding(
@@ -237,66 +237,6 @@ class _ContinueCard extends ConsumerWidget {
                       ),
                     ),
                   ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Shown instead of "Continue learning" until the student buys a course.
-class _ExploreCard extends StatelessWidget {
-  const _ExploreCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
-      child: Material(
-        color: AppColors.primaryDeep,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.go(Routes.store),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(LucideIcons.graduationCap, color: AppColors.surface, size: 26),
-                const SizedBox(height: 12),
-                Text(
-                  tx.notEnrolledTitle,
-                  style: AppText.serif(23, color: AppColors.surface, height: 1.15),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  tx.notEnrolledBody,
-                  style: AppText.tabular(14, FontWeight.w400, color: AppColors.textOnDark)
-                      .copyWith(height: 1.4),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  height: 42,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        tx.exploreCourses,
-                        style: AppText.tabular(14.5, FontWeight.w600, color: AppColors.ink),
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(LucideIcons.arrowRight, size: 16, color: AppColors.ink),
-                    ],
-                  ),
                 ),
               ],
             ),
