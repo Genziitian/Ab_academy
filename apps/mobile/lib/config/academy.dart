@@ -34,6 +34,10 @@ abstract final class Academy {
   /// Matches LIVE_CLASSES in apps/web/src/lib/landing.ts.
   static const liveClasses = false;
 
+  /// The demo account given to Google Play for app review. It signs in with
+  /// email + password and is the only student not asked to verify WhatsApp.
+  static const reviewEmail = 'demo@akhandbharatacademy.in';
+
   /// Date shown on the policy pages; matches LEGAL_UPDATED on the website.
   static const policiesUpdated = '3 November 2026';
 }

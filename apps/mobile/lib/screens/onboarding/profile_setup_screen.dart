@@ -87,6 +87,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final email = _email.text.trim();
     if (name.isEmpty) return setState(() => _error = tx.enterYourName);
     if (_classId == null) return setState(() => _error = tx.chooseYourClass);
+    if (ref.read(sessionProvider)?.whatsappRequired ?? false) {
+      return setState(() => _error = tx.verifyWhatsAppFirst);
+    }
     if (_signInEmail == null &&
         email.isNotEmpty &&
         !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
@@ -161,6 +164,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
   Future<void> _onWhatsAppVerified(bool merged) async {
     await ref.read(sessionProvider.notifier).refreshFromBackend();
+    if (mounted && _error == tx.verifyWhatsAppFirst) {
+      setState(() => _error = null);
+    }
     ref.invalidate(remoteMyCoursesProvider);
     ref.invalidate(remoteCatalogProvider);
     if (!mounted) return;
@@ -259,7 +265,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         _Section(
                           step: widget.editing ? null : 2,
                           title: tx.whatsappNumber,
-                          hint: phone == null ? tx.whatsappVerifyHint : null,
+                          hint: phone == null
+                              ? (student?.whatsappRequired ?? false)
+                                    ? tx.whatsappRequiredHint
+                                    : tx.whatsappVerifyHint
+                              : null,
                           children: [
                             if (phone != null)
                               _ReadOnlyRow(

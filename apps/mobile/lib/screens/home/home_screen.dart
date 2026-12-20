@@ -92,7 +92,6 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 22),
-              const _ContinueCard(),
               // Admin-managed slider (App slider in the console) when it has
               // slides; the app's own feature banners otherwise.
               if (hasAdminSlides)
@@ -145,106 +144,6 @@ class HomeScreen extends ConsumerWidget {
     if (hour < 12) return tx.goodMorning;
     if (hour < 17) return tx.goodAfternoon;
     return tx.goodEvening;
-  }
-}
-
-/// The student's most recent course, one tap from where they left off.
-class _ContinueCard extends ConsumerWidget {
-  const _ContinueCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(remoteMyCoursesProvider);
-    if (!async.hasValue) return const SizedBox.shrink();
-    // The free demo doesn't count as an enrolment.
-    final mine = async.value!.where((c) => c.priceInr > 0).toList();
-    if (mine.isEmpty) return const SizedBox.shrink();
-    final course = mine.first;
-    final progress = course.progressPercent.clamp(0, 100);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
-      child: Material(
-        color: AppColors.primaryDeep,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push(Routes.courseDetails(course.id)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tx.continueLearning,
-                  style: AppText.eyebrow(color: AppColors.textOnDarkMuted),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  course.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.serif(26, color: AppColors.surface),
-                ),
-                if (course.nextUpLabel != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    course.nextUpLabel!,
-                    style: AppText.tabular(
-                      13.5,
-                      FontWeight.w500,
-                      color: AppColors.textOnDark,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: progress / 100,
-                          minHeight: 6,
-                          color: AppColors.surface,
-                          backgroundColor: AppColors.primaryDeepRaised,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      '$progress%',
-                      style: AppText.tabular(
-                        13,
-                        FontWeight.w700,
-                        color: AppColors.textOnDark,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Container(
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        tx.continueLabel,
-                        style: AppText.tabular(
-                          14,
-                          FontWeight.w500,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

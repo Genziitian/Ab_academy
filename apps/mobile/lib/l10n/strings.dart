@@ -250,7 +250,6 @@ class S {
     'You can ask for 2 new codes in an hour.',
     'एक घंटे में 2 बार नया कोड माँग सकते हैं।',
   );
-  String get pasteCode => _('Paste code', 'कोड पेस्ट करें');
   String get changeNumber => _('Change number', 'नंबर बदलें');
   String get otpWrong => _('That code did not work.', 'यह कोड सही नहीं है।');
   String get otpWrongOrExpired =>
@@ -274,6 +273,14 @@ class S {
   String get aboutYou => _('About you', 'आपके बारे में');
   String get whatsappVerifyHint =>
       _('We send a 6-digit code on WhatsApp to verify your number.', 'नंबर जाँचने के लिए हम WhatsApp पर 6 अंकों का कोड भेजते हैं।');
+  String get whatsappRequiredHint => _(
+    'Required. Verify your WhatsApp number to continue. We send a 6-digit code on WhatsApp.',
+    'ज़रूरी है। आगे बढ़ने के लिए अपना WhatsApp नंबर वेरिफ़ाई करें। हम WhatsApp पर 6 अंकों का कोड भेजते हैं।',
+  );
+  String get verifyWhatsAppFirst => _(
+    'Please verify your WhatsApp number first.',
+    'कृपया पहले अपना WhatsApp नंबर वेरिफ़ाई करें।',
+  );
   String get stepSignedIn => _('Signed in', 'साइन इन हो गया');
   String get stepProfile => _('Your profile', 'आपकी प्रोफ़ाइल');
   String get profileSetupLead => _(
@@ -346,7 +353,6 @@ class S {
   String get goodMorning => _('Good morning', 'सुप्रभात');
   String get goodAfternoon => _('Good afternoon', 'नमस्ते');
   String get goodEvening => _('Good evening', 'शुभ संध्या');
-  String get continueLearning => _('CONTINUE LEARNING', 'पढ़ाई जारी रखें');
   String get coursesForYou => _('Batches for you', 'आपके लिए बैच');
   String get qaLiveDoubts => _('Live doubts', 'लाइव डाउट');
   String get notEnrolledTitle =>

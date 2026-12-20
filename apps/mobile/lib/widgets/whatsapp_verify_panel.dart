@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../data/remote/repositories.dart';
 import '../l10n/strings.dart';
@@ -109,22 +108,16 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
       widget.onVerified(merged);
     } on ProfileSaveException catch (e) {
       if (mounted) {
+        HapticFeedback.heavyImpact();
         setState(() => _error = e.message);
         _code.clear();
+        _codeFocus.requestFocus();
       }
     } catch (_) {
       if (mounted) setState(() => _error = tx.somethingWentWrong);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<void> _paste() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final digits = (data?.text ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 6) return;
-    _code.text = digits.substring(0, 6);
-    setState(() {});
   }
 
   @override
@@ -277,7 +270,8 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
                       LengthLimitingTextInputFormatter(6),
                     ],
                     onChanged: (v) {
-                      setState(() {});
+                      // Typing again clears the "wrong code" error.
+                      setState(() => _error = null);
                       // The student taps "Verify" themselves.
                       if (v.length == 6) _codeFocus.unfocus();
                     },
@@ -300,10 +294,12 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
                               : AppColors.surface,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: i < code.length || i == code.length
+                            color: _error != null
+                                ? AppColors.liveInk
+                                : i < code.length || i == code.length
                                 ? AppColors.ink
                                 : AppColors.borderInput,
-                            width: i == code.length ? 1.5 : 1,
+                            width: _error != null || i == code.length ? 1.5 : 1,
                           ),
                         ),
                         child: Text(
@@ -322,15 +318,6 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
         const SizedBox(height: 10),
         Row(
           children: [
-            TextButton.icon(
-              onPressed: _busy ? null : _paste,
-              icon: const Icon(LucideIcons.clipboard, size: 16),
-              label: Text(tx.pasteCode),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.ink,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-              ),
-            ),
             const Spacer(),
             TextButton(
               onPressed: _busy || _secondsLeft > 0 ? null : _send,
@@ -355,10 +342,25 @@ class _WhatsAppVerifyPanelState extends State<WhatsAppVerifyPanel> {
   }
 
   Widget _errorText() => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Text(
-      _error!,
-      style: AppText.meta.copyWith(color: AppColors.liveInk),
+    padding: const EdgeInsets.only(top: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 1),
+          child: Icon(Icons.error_outline, size: 18, color: AppColors.liveInk),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            _error!,
+            style: AppText.meta.copyWith(
+              color: AppColors.liveInk,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

@@ -1,4 +1,5 @@
 import '../../l10n/strings.dart';
+
 /// Mirrors `public.profiles` + `public.student_profiles`.
 class Student {
   const Student({
@@ -13,6 +14,7 @@ class Student {
     this.verifiedPhone,
     this.categoryIds = const [],
     this.needsProfile = false,
+    this.whatsappRequired = false,
   });
 
   final String fullName;
@@ -35,9 +37,14 @@ class Student {
   /// The student's class and "also preparing for" categories.
   final List<String> categoryIds;
 
-  /// True until the student has a name and a class: they see
-  /// "Complete your profile" once after signing in.
+  /// True until the student has a name, a class and (see [whatsappRequired])
+  /// a verified WhatsApp number: they see "Complete your profile" after
+  /// signing in and cannot get past it until it is done.
   final bool needsProfile;
+
+  /// True when the account has no verified WhatsApp number yet. Every student
+  /// must verify one; staff and the store-review demo account are exempt.
+  final bool whatsappRequired;
 
   String get initials {
     final parts = fullName.trim().split(RegExp(r'\s+'));
@@ -62,6 +69,7 @@ class Student {
         verifiedPhone: verifiedPhone,
         categoryIds: categoryIds,
         needsProfile: needsProfile,
+        whatsappRequired: whatsappRequired,
       );
 }
 

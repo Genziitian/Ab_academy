@@ -31,6 +31,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
   bool _verifying = false;
+
+  /// Shown under the boxes when the code is wrong or has expired.
+  String? _error;
   Timer? _timer;
   int _secondsLeft = _resendSeconds;
 
@@ -98,11 +101,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     setState(() => _verifying = false);
 
     if (!result.ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(result.error ?? tx.otpWrong)));
+      HapticFeedback.heavyImpact();
+      setState(() => _error = result.error ?? tx.otpWrong);
       ref.read(onboardingProvider.notifier).clearOtp();
       _controller.clear();
+      _focusNode.requestFocus();
       return;
     }
 
@@ -112,19 +115,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     context.go(needsProfile ? Routes.profileSetup : Routes.home);
   }
 
-  /// Fills the boxes from the clipboard (the WhatsApp "Copy code" button).
-  Future<void> _paste(String phone) async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final digits = (data?.text ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 6 || !mounted) return;
-    final code = digits.substring(0, 6);
-    _controller.text = code;
-    _onCode(phone, code);
-  }
-
   /// Keeps the boxes in step. The student taps "Verify" themselves, and the
   /// keyboard closes once all six digits are in so the button is in view.
   void _onCode(String phone, String value) {
+    if (_error != null) setState(() => _error = null);
     ref.read(onboardingProvider.notifier).setOtp(value);
     final digits = value.replaceAll(RegExp(r'\D'), '');
     if (digits.length == 6) FocusManager.instance.primaryFocus?.unfocus();
@@ -212,7 +206,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         for (var i = 0; i < 6; i++) ...[
                           if (i > 0) const SizedBox(width: 8),
                           Expanded(
-                            child: _OtpCell(otp: onboarding.otp, index: i),
+                            child: _OtpCell(
+                              otp: onboarding.otp,
+                              index: i,
+                              error: _error != null,
+                            ),
                           ),
                         ],
                       ],
@@ -220,20 +218,33 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _verifying ? null : () => _paste(onboarding.phone),
-                  icon: const Icon(LucideIcons.clipboard, size: 16),
-                  label: Text(tx.pasteCode),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    foregroundColor: AppColors.primary,
-                  ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 1),
+                      child: Icon(
+                        Icons.error_outline,
+                        size: 18,
+                        color: AppColors.liveInk,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        style: AppText.meta.copyWith(
+                          color: AppColors.liveInk,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
+              ],
+              const SizedBox(height: 16),
               if (_secondsLeft > 0)
                 Text.rich(
                   TextSpan(
@@ -299,10 +310,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 }
 
 class _OtpCell extends StatelessWidget {
-  const _OtpCell({required this.otp, required this.index});
+  const _OtpCell({required this.otp, required this.index, this.error = false});
 
   final String otp;
   final int index;
+
+  /// Red boxes after a wrong code, until the student types again.
+  final bool error;
 
   @override
   Widget build(BuildContext context) {
@@ -317,8 +331,12 @@ class _OtpCell extends StatelessWidget {
         color: active ? AppColors.primarySoft : AppColors.surface,
         borderRadius: AppRadius.sm,
         border: Border.all(
-          color: active ? AppColors.primary : AppColors.borderInput,
-          width: active ? 1.5 : 1,
+          color: error
+              ? AppColors.liveInk
+              : active
+              ? AppColors.primary
+              : AppColors.borderInput,
+          width: error || active ? 1.5 : 1,
         ),
       ),
       child: Text(digit, style: AppText.tabular(24, FontWeight.w600)),

@@ -1,6 +1,7 @@
 import '../models/course.dart';
 import '../models/ticket.dart';
 import '../models/user.dart';
+import '../../config/academy.dart';
 import '../../l10n/strings.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -68,6 +69,12 @@ Student studentFromRows(
   final name = (profile['full_name'] as String?)?.trim() ?? '';
   final phone = (profile['phone'] as String?)?.trim();
   final email = (profile['email'] as String?)?.trim();
+  final role = (profile['role'] as String?) ?? 'student';
+  final hasPhone = phone?.isNotEmpty == true;
+  // Staff and the Play review demo account sign in without WhatsApp.
+  final exempt =
+      role != 'student' || (email ?? '').toLowerCase() == Academy.reviewEmail;
+  final whatsappRequired = !hasPhone && !exempt;
   return Student(
     fullName: name.isNotEmpty ? name : 'Student',
     phone: phone?.isNotEmpty == true ? phone! : (email ?? ''),
@@ -79,7 +86,8 @@ Student studentFromRows(
     email: email?.isNotEmpty == true ? email : null,
     verifiedPhone: phone?.isNotEmpty == true ? phone : null,
     categoryIds: categoryIds,
-    needsProfile: name.isEmpty || !hasClass,
+    needsProfile: name.isEmpty || !hasClass || whatsappRequired,
+    whatsappRequired: whatsappRequired,
   );
 }
 

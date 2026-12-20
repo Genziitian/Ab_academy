@@ -25,7 +25,7 @@ abstract final class Repo {
 
     final Future<Map<String, dynamic>?> profileF = Api.client
         .from('profiles')
-        .select('full_name, phone, email, student_code')
+        .select('full_name, phone, email, student_code, role')
         .eq('id', id)
         .maybeSingle();
     final Future<Map<String, dynamic>?> studentF = Api.client
