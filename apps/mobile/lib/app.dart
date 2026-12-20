@@ -22,7 +22,7 @@ class AkhandBharatAcademyApp extends ConsumerWidget {
     });
 
     return MaterialApp.router(
-      title: 'AB Academy',
+      title: 'Akhand Bharat Academy',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),

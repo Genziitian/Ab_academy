@@ -240,12 +240,11 @@ export function GoogleMark() {
   );
 }
 
-/** The academy logo tile: white mortarboard on a blue square. */
 /** The Akhand Bharat Academy logo, as a round badge. */
 export function BrandMark({ size = 36 }: { size?: number }) {
   return (
     <Image
-      src="/images/logo.png"
+      src="/images/logo-akhand-bharat.png"
       alt="Akhand Bharat Academy logo"
       width={size}
       height={size}

@@ -10,7 +10,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('AB Academy', findRichText: true),
+      find.text('Akhand Bharat Academy', findRichText: true),
       findsOneWidget,
     );
     expect(find.text('CLASS 12 SCIENCE'), findsOneWidget);

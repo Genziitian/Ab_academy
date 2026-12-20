@@ -71,7 +71,7 @@ void main() {
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp.router(
-        title: 'AB Academy',
+        title: 'Akhand Bharat Academy',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         routerConfig: router,

@@ -112,13 +112,20 @@ class MoreScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
               child: Row(
                 children: [
-                  TintIcon(icon: LucideIcons.languages, color: AppColors.ink, size: 38),
+                  TintIcon(
+                    icon: LucideIcons.languages,
+                    color: AppColors.ink,
+                    size: 38,
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(tx.hindi ? 'भाषा · Language' : 'Language · भाषा', style: AppText.tabular(15, FontWeight.w500)),
+                        Text(
+                          tx.hindi ? 'भाषा · Language' : 'Language · भाषा',
+                          style: AppText.tabular(15, FontWeight.w500),
+                        ),
                         const SizedBox(height: 2),
                         Text(tx.languageHint, style: AppText.meta),
                       ],
@@ -151,10 +158,7 @@ class MoreScreen extends ConsumerWidget {
                   label: tx.shareApp,
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: Env.siteUrl));
-                    showDemoSnack(
-                      context,
-                      tx.linkCopied,
-                    );
+                    showDemoSnack(context, tx.linkCopied);
                   },
                 ),
                 MenuRow(
@@ -271,7 +275,7 @@ class MoreScreen extends ConsumerWidget {
             const SizedBox(height: 22),
             Center(
               child: Text(
-                'AB Academy${version.isEmpty ? '' : ' · $version'}',
+                'Akhand Bharat Academy${version.isEmpty ? '' : ' · $version'}',
                 style: AppText.meta,
               ),
             ),
@@ -298,10 +302,7 @@ class MoreScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              tx.signOut,
-              style: TextStyle(color: AppColors.liveInk),
-            ),
+            child: Text(tx.signOut, style: TextStyle(color: AppColors.liveInk)),
           ),
         ],
       ),

@@ -130,8 +130,8 @@ class _LogoSlide extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 150,
-              height: 150,
+              width: 200,
+              height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
@@ -150,7 +150,7 @@ class _LogoSlide extends StatelessWidget {
             const SizedBox(height: 28),
             Text.rich(
               const TextSpan(
-                text: 'AB ',
+                text: 'Akhand Bharat ',
                 style: TextStyle(color: _navy),
                 children: [
                   TextSpan(
@@ -161,7 +161,7 @@ class _LogoSlide extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
               style: AppText.tabular(
-                30,
+                26,
                 FontWeight.w600,
               ).copyWith(letterSpacing: -0.4),
             ),

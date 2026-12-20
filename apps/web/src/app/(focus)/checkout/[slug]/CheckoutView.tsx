@@ -125,7 +125,7 @@ export function CheckoutView({ enrolled, student, course }: Props) {
           currency: order.currency ?? "INR",
           name: "Akhand Bharat Academy",
           description: course.title,
-          image: `${window.location.origin}/images/logo.png`,
+          image: `${window.location.origin}/images/logo-akhand-bharat.png`,
           prefill: order.prefill ?? {},
           notes: { language },
           theme: { color: "#171511" },

@@ -1,7 +1,7 @@
 /// Facts about the academy shown on About, Contact and the policy pages.
 /// Kept in step with `apps/web/src/lib/landing.ts`.
 abstract final class Academy {
-  static const name = 'AB Academy';
+  static const name = 'Akhand Bharat Academy';
   static const email = 'support@abacademy.in';
   static const site = 'abacademy.in';
   static const address = [

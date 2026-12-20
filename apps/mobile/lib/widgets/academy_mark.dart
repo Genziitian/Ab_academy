@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// The AB Academy logo, as a round badge.
+/// The Akhand Bharat Academy logo, as a round badge.
 class AcademyMark extends StatelessWidget {
   const AcademyMark({super.key, this.size = 84});
 
@@ -14,7 +14,7 @@ class AcademyMark extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        semanticLabel: 'AB Academy logo',
+        semanticLabel: 'Akhand Bharat Academy logo',
       ),
     );
   }
