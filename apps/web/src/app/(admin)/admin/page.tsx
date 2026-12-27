@@ -85,6 +85,9 @@ export default async function AdminDashboard() {
               Send one →
             </Link>
           </div>
+          {notifications.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted">No notifications sent yet.</p>
+          ) : null}
           <ul className="divide-y divide-border">
             {notifications.map((item) => (
               <li key={item.id} className="py-3">

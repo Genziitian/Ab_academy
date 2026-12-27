@@ -90,9 +90,15 @@ export function SelectField({
   hint?: string;
   id?: string;
 }) {
-  const normalised: Option[] = options.map((o) =>
+  const listed: Option[] = options.map((o) =>
     typeof o === "string" ? { value: o, label: o } : o,
   );
+  // A saved value that is not in the list stays selectable. Without this the
+  // browser picks the first option, and saving silently changes the value.
+  const normalised: Option[] =
+    defaultValue && !listed.some((o) => o.value === defaultValue)
+      ? [{ value: defaultValue, label: defaultValue }, ...listed]
+      : listed;
 
   return (
     <label className="block">

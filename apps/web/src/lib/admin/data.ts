@@ -170,6 +170,24 @@ export async function listCourses(): Promise<AdminCourse[]> {
   }));
 }
 
+/** Chapters per course, counting empty ones too (null in demo mode). */
+export async function chapterCountsByCourse(): Promise<Map<string, number> | null> {
+  if (isDemoMode()) return null;
+  const supabase = await db();
+  const { data, error } = await supabase
+    .from("chapters")
+    .select("id, subjects!inner ( course_batches!inner ( course_id ) )");
+  if (error) throw new Error(`chapterCountsByCourse: ${error.message}`);
+  const counts = new Map<string, number>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  for (const row of (data ?? []) as any[]) {
+    const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
+    const batch = Array.isArray(subject?.course_batches) ? subject.course_batches[0] : subject?.course_batches;
+    if (batch?.course_id) counts.set(batch.course_id, (counts.get(batch.course_id) ?? 0) + 1);
+  }
+  return counts;
+}
+
 export async function getCourse(id: string): Promise<AdminCourse | null> {
   if (isDemoMode()) return mock.getCourse(id);
   const all = await listCourses();

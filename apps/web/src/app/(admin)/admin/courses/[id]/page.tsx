@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconArrowUp, IconChevronDown, IconExternal, IconFile, IconPencil, IconPlay, IconPlus } from "@/components/admin/AdminIcons";
 import { ConfirmDelete, Modal, ModalActions, ModalForm } from "@/components/admin/Dialog";
-import { Field } from "@/components/admin/Fields";
+import { Field, SelectField } from "@/components/admin/Fields";
 import { getCourse, getCourseCategoryOptions, getCourseTree } from "@/lib/admin/data";
 import { formatRupees } from "@/lib/admin/format";
 import { courseArt } from "@/lib/courses";
@@ -47,6 +47,8 @@ export default async function ManageCoursePage({ params }: { params: Promise<{ i
   const art = course.thumbnailUrl ?? courseArt({ subjects: course.subjects, price: course.priceInr });
   const slug = course.slug;
   const defaultSubject = subjects[0]?.name ?? course.subjects[0] ?? "General";
+  // Pick from the course's own subjects, so a typo cannot start a new section.
+  const subjectOptions = [...new Set([...subjects.map((s) => s.name), ...course.subjects])].filter(Boolean);
 
   return (
     <>
@@ -56,8 +58,10 @@ export default async function ManageCoursePage({ params }: { params: Promise<{ i
 
       {/* Course header */}
       <section className="mt-4 grid gap-6 overflow-hidden rounded-[26px] bg-coal p-5 text-cream sm:p-7 md:grid-cols-[200px_1fr]">
-        <div className="relative aspect-square overflow-hidden rounded-[20px] bg-white/10">
-          {art ? <Image src={art} alt="" fill sizes="200px" className="object-cover" /> : null}
+        <div
+          className={`relative overflow-hidden rounded-[20px] bg-white/10 ${course.thumbnailRatio === "5:7" ? "aspect-[5/7]" : "aspect-square"}`}
+        >
+          {art ? <Image src={art} alt="" fill sizes="200px" className="object-cover object-top" /> : null}
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap gap-2">
@@ -134,7 +138,7 @@ export default async function ManageCoursePage({ params }: { params: Promise<{ i
             Sections in order. Crash courses have six: Chapter-wise Classes, Important Topics, Objective Questions, 35-Day Study Plan, 2-Mark and 5-Mark Questions. Add lectures and notes inside each.
           </p>
         </div>
-        <AddChapter courseId={course.id} subject={defaultSubject} />
+        <AddChapter courseId={course.id} subject={defaultSubject} options={subjectOptions} />
       </div>
 
       {chapters.length === 0 ? (
@@ -335,13 +339,23 @@ export default async function ManageCoursePage({ params }: { params: Promise<{ i
       )}
 
       <div className="mt-4">
-        <AddChapter courseId={course.id} subject={defaultSubject} wide />
+        <AddChapter courseId={course.id} subject={defaultSubject} options={subjectOptions} wide />
       </div>
     </>
   );
 }
 
-function AddChapter({ courseId, subject, wide = false }: { courseId: string; subject: string; wide?: boolean }) {
+function AddChapter({
+  courseId,
+  subject,
+  options,
+  wide = false,
+}: {
+  courseId: string;
+  subject: string;
+  options: string[];
+  wide?: boolean;
+}) {
   return (
     <Modal
       title="Add a chapter"
@@ -360,7 +374,11 @@ function AddChapter({ courseId, subject, wide = false }: { courseId: string; sub
       <ModalForm action={addChapterAction}>
         <input type="hidden" name="courseId" value={courseId} />
         <Field label="Chapter name" name="title" placeholder="Ray Optics" required />
-        <Field label="Subject" name="subject" defaultValue={subject} hint="Chapters are grouped by subject." />
+        {options.length ? (
+          <SelectField label="Subject" name="subject" options={options} defaultValue={subject} hint="Chapters are grouped by subject." />
+        ) : (
+          <Field label="Subject" name="subject" defaultValue={subject} hint="Chapters are grouped by subject." />
+        )}
         <ModalActions>Add chapter</ModalActions>
       </ModalForm>
     </Modal>

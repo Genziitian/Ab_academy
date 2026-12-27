@@ -4,7 +4,7 @@ import { EmptyRow, PageHeader } from "@/components/admin/AdminChrome";
 import { IconPlus } from "@/components/admin/AdminIcons";
 import { ConfirmDelete, Modal } from "@/components/admin/Dialog";
 import { formatRupees } from "@/lib/admin/format";
-import { listCourses, listLessons, getCourseCategoryOptions } from "@/lib/admin/data";
+import { chapterCountsByCourse, listCourses, listLessons, getCourseCategoryOptions } from "@/lib/admin/data";
 import { courseArt, thumbnailGradient } from "@/lib/courses";
 import { deleteCourseAction } from "./actions";
 import { CourseForm } from "./CourseForm";
@@ -14,7 +14,12 @@ export const metadata = { title: "Courses" };
 const HUES = [20, 150, 270, 200, 330, 60];
 
 export default async function AdminCoursesPage() {
-  const [courses, lessons, cats] = await Promise.all([listCourses(), listLessons(), getCourseCategoryOptions()]);
+  const [courses, lessons, cats, chapterCounts] = await Promise.all([
+    listCourses(),
+    listLessons(),
+    getCourseCategoryOptions(),
+    chapterCountsByCourse(),
+  ]);
 
   const stats = new Map<string, { chapters: Set<string>; lectures: number; live: number }>();
   for (const l of lessons) {
@@ -62,7 +67,13 @@ export default async function AdminCoursesPage() {
                 <Link href={`/admin/courses/${course.id}`} className="relative block aspect-[16/8] overflow-hidden">
                   <div className="absolute inset-0" style={{ background: thumbnailGradient(HUES[i % HUES.length]) }} />
                   {art ? (
-                    <Image src={art} alt="" fill sizes="(min-width: 1280px) 400px, 50vw" className="object-cover" />
+                    <Image
+                      src={art}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 400px, 50vw"
+                      className={`object-cover ${course.thumbnailRatio === "5:7" ? "object-top" : ""}`}
+                    />
                   ) : null}
                   <span
                     className={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] ${
@@ -85,7 +96,7 @@ export default async function AdminCoursesPage() {
                   </p>
                   <dl className="mt-4 grid grid-cols-3 gap-2">
                     {[
-                      [s?.chapters.size ?? 0, "Chapters"],
+                      [chapterCounts?.get(course.id) ?? s?.chapters.size ?? 0, "Chapters"],
                       [s?.lectures ?? 0, "Lectures"],
                       [course.enrolledCount, "Students"],
                     ].map(([value, label]) => (
