@@ -16,7 +16,7 @@ export default async function AdminNotificationsPage() {
         description="Push a notice to every student, a class, a course or one student."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[1fr_1.3fr]">
         <Card>
           <h2 className="mb-1 font-semibold text-navy">Compose</h2>
           <p className="mb-4 text-xs text-muted">

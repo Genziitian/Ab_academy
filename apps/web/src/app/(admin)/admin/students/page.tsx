@@ -73,7 +73,7 @@ export default async function AdminStudentsPage({
         ) : null}
       </form>
 
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <h2 className="mb-4 font-semibold text-navy">
             {students.length} student{students.length === 1 ? "" : "s"}

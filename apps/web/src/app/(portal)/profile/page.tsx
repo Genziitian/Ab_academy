@@ -23,8 +23,8 @@ export default async function ProfilePage() {
   return (
     <>
       <PortalTopbar title={p.profile} lead={student.email ?? student.phone ?? p.profileLead} />
-      <div className="grid max-w-[1040px] gap-5 px-4 pb-16 pt-5 sm:px-8 lg:grid-cols-[1fr_320px]">
-        <div className="flex flex-col gap-5">
+      <div className="grid max-w-[1040px] grid-cols-1 gap-5 px-4 pb-16 pt-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-5">
           <div className="rounded-2xl border border-ab-rule p-6">
             <div className="flex items-center gap-4">
               <Initials text={student.initials} size={56} />

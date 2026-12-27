@@ -26,7 +26,7 @@ export default async function AdminTicketDetailPage({
         action={<Pill status={ticket.status} />}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[1.5fr_1fr]">
         <Card>
           <h2 className="mb-4 font-semibold text-navy">Conversation</h2>
           <ul className="space-y-4">

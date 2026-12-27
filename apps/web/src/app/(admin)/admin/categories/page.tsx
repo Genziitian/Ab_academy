@@ -36,7 +36,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
         title="Categories"
         description="Classes and tracks students choose in “Complete your profile”. Tag courses with them (Courses → edit) and each student sees the courses for their class first. Changes show in the app and website right away, no app update needed."
       />
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
           {groups.map(([title, list]) => (
             <Card key={title}>

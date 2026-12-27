@@ -18,7 +18,7 @@ export default async function AdminSchedulePage() {
         description="Live classes and test deadlines. These fill the student calendar and the Live tab."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
           <Card>
             <h2 className="mb-4 font-semibold text-navy">Upcoming</h2>

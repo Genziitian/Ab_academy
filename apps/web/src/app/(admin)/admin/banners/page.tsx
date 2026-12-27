@@ -36,7 +36,7 @@ export default async function AdminBannersPage({
         description="Slides at the top of the app's Home and Courses screens. Lower order shows first; a slide linked to a course opens its page."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
           {banners.length === 0 ? (
             <Card>

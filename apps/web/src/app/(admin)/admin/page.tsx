@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LIVE_CLASSES } from "@/lib/landing";
 import { Card, PageHeader, Pill } from "@/components/admin/AdminChrome";
 import { describeAudience, formatWhen } from "@/lib/admin/format";
 import {
@@ -25,7 +26,9 @@ export default async function AdminDashboard() {
   const stats = [
     { label: "Courses", value: `${counts.publishedCourses}/${counts.courses}`, hint: "published" },
     { label: "Students", value: counts.students.toLocaleString("en-IN"), hint: "enrolled" },
-    { label: "Upcoming classes", value: counts.upcomingSessions, hint: "scheduled" },
+    LIVE_CLASSES
+      ? { label: "Upcoming classes", value: counts.upcomingSessions, hint: "scheduled" }
+      : { label: "Draft courses", value: counts.courses - counts.publishedCourses, hint: "not on the website" },
     { label: "Open tickets", value: counts.openTickets, hint: "awaiting reply" },
     { label: "Open doubts", value: counts.openDoubts, hint: "unanswered" },
     { label: "Lessons", value: counts.lessons, hint: "videos and notes" },
@@ -47,7 +50,8 @@ export default async function AdminDashboard() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className={`mt-6 grid gap-4 ${LIVE_CLASSES ? "lg:grid-cols-2" : ""}`}>
+        {LIVE_CLASSES ? (
         <Card>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold text-navy">Next live classes</h2>
@@ -73,7 +77,7 @@ export default async function AdminDashboard() {
             </ul>
           )}
         </Card>
-
+        ) : null}
         <Card>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold text-navy">Recent notifications</h2>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { BrandMark, Wordmark } from "@/components/icons";
+import { LIVE_CLASSES } from "@/lib/landing";
 import {
   IconBell,
   IconBook,
@@ -34,7 +35,7 @@ const GROUPS: { title: string; items: Item[]; superOnly?: boolean }[] = [
       { href: "/admin/courses", label: "Courses", Icon: IconBook },
       { href: "/admin/categories", label: "Categories", Icon: IconGrid },
       { href: "/admin/notes", label: "Free notes", Icon: IconNotes },
-      { href: "/admin/schedule", label: "Live classes", Icon: IconVideo },
+      ...(LIVE_CLASSES ? [{ href: "/admin/schedule", label: "Live classes", Icon: IconVideo }] : []),
       { href: "/admin/doubts", label: "Doubts", Icon: IconChat },
     ],
   },

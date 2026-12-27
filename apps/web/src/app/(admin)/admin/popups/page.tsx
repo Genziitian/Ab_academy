@@ -46,7 +46,7 @@ export default async function AdminPopupsPage({
         description="Interstitial cards the app shows on launch or home. Targeted the same way as notifications."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
           {popups.length === 0 ? (
             <Card>

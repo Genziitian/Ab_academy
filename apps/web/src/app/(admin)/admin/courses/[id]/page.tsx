@@ -131,7 +131,7 @@ export default async function ManageCoursePage({ params }: { params: Promise<{ i
         <div>
           <h2 className="font-serif text-[36px] leading-none">Course content</h2>
           <p className="mt-1.5 text-[15px] text-taupe">
-            Chapters in teaching order. Each crash course chapter has one lecture and one practice session.
+            Sections in order. Crash courses have six: Chapter-wise Classes, Important Topics, Objective Questions, 35-Day Study Plan, 2-Mark and 5-Mark Questions. Add lectures and notes inside each.
           </p>
         </div>
         <AddChapter courseId={course.id} subject={defaultSubject} />
