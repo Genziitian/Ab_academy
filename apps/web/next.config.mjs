@@ -17,6 +17,15 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Admin forms send their files (course posters, banner and popup images,
+    // lecture notes PDFs) through Server Actions. The default 1 MB limit made
+    // a normal 2 MB poster fail, so the course was never created. 60 MB
+    // covers the largest notes PDF the storage bucket takes (50 MB).
+    serverActions: { bodySizeLimit: "60mb" },
+    // The middleware sees those requests first; keep it from cutting them short.
+    proxyClientMaxBodySize: "60mb",
+  },
   // Old portal pages, merged into the dashboard. Redirected here, before any
   // page code runs, instead of after the portal frame had loaded.
   async redirects() {
